@@ -21,11 +21,11 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 
 - [x] P0.1 Create the public repo, license, README, SPEC, CLAUDE.md, docs, plan
 - [x] P0.2 Scaffold the Tauri 2 app (`app/`), tray icon, empty settings window; fill the *Commands* section of CLAUDE.md
-- [ ] P0.3 Spike: global hotkeys that work while another app (browser, game) has focus
-- [ ] P0.4 Spike: capture the active window and the full screen, with cursor position, on a HiDPI display
-- [ ] P0.5 Spike: record the mic to a 16 kHz mono WAV with a shared session clock
+- [x] P0.3 Spike: global hotkeys that work while another app (browser, game) has focus
+- [x] P0.4 Spike: capture the active window and the full screen, with cursor position, on a HiDPI display
+- [x] P0.5 Spike: record the mic to a 16 kHz mono WAV with a shared session clock
 - [ ] P0.6 Spike: whisper.cpp from Rust with word timestamps; benchmark French on CPU (small, medium, large-v3-turbo q5) and pick the default model
-- [ ] P0.7 Spike: transparent always-on-top window (for the pill and future drawing overlay), including over a fullscreen game
+- [ ] P0.7 Spike: transparent always-on-top window (for the pill and future drawing overlay), including over a fullscreen game — pill done and never takes focus; fullscreen-game check left
 - [ ] P0.8 CI: GitHub Actions building the Windows app and running tests on each push
 - [ ] P0.9 ADRs for the decisions confirmed by the spikes (stack, model, capture library)
 - [ ] P0.10 **Documentation coherence checkpoint**
@@ -38,17 +38,17 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 
 **Goal**: a real review from start to finish, with the agent on the same machine or in WSL.
 
-- [ ] P1.1 Review session: start/stop hotkey, session clock, WAV recording (CAP-01)
-- [ ] P1.2 Floating pill: voice level, capture count, timer (CAP-02)
-- [ ] P1.3 Screenshot hotkey: active window / full screen setting (CAP-05)
-- [ ] P1.4 Cursor marker drawn on captures + stored in metadata (CAP-06)
-- [ ] P1.5 Capture context metadata: app, title, URL when possible, size, scale (CAP-09)
-- [ ] P1.6 Capture feedback: sound + flash (CAP-10)
+- [x] P1.1 Review session: start/stop hotkey, session clock, WAV recording (CAP-01)
+- [x] P1.2 Floating pill: voice level, capture count, timer (CAP-02)
+- [x] P1.3 Screenshot hotkey: active window / full screen setting (CAP-05)
+- [x] P1.4 Cursor marker drawn on captures + stored in metadata (CAP-06)
+- [x] P1.5 Capture context metadata: app, title, size, scale (CAP-09) — browser URL moved to P2.15
+- [x] P1.6 Capture feedback: sound + flash (CAP-10)
 - [ ] P1.7 Local transcription with whisper.cpp, model download on first run, language detection (TRX-01, TRX-06)
 - [ ] P1.8 Optional Groq transcription with the user's key (TRX-02)
 - [x] P1.9 Aligner: insert markers at word boundaries, edge cases, unit tests (TRX-03, TRX-04)
 - [x] P1.10 Bundle writer: `review.md`, `meta.json`, images (EXP-01)
-- [ ] P1.11 Clipboard command with local path, Windows and WSL forms (EXP-02, EXP-03 local)
+- [x] P1.11 Clipboard command with local path, Windows and WSL forms (EXP-02, EXP-03 local)
 - [ ] P1.12 Skill v1: `SKILL.md` + local fetch script + reading instructions + `.gitignore` handling (AGT-01, AGT-02)
 - [ ] P1.13 Settings: keyboard hotkeys, capture mode, engine, language (CAP-12 keyboard)
 - [ ] P1.14 Windows installer and release v0.1.0 via CI
@@ -75,6 +75,7 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [ ] P2.10 Preview before sending (EXP-06)
 - [ ] P2.11 Project glossary for transcription (TRX-05)
 - [ ] P2.12 Mouse side buttons as hotkeys (CAP-12)
+- [ ] P2.15 Browser URL in capture context, via UI Automation (CAP-09)
 - [ ] P2.13 Release v0.2.0
 - [ ] P2.14 **Documentation coherence checkpoint**
 

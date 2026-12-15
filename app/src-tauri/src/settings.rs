@@ -1,0 +1,73 @@
+//! User settings, stored as JSON in the app config folder.
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Manager};
+
+use crate::capture::CaptureMode;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Engine {
+    /// whisper.cpp on this computer.
+    #[default]
+    Local,
+    /// Groq Whisper API with the user's own key.
+    Groq,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    pub hotkey_record: String,
+    pub hotkey_capture: String,
+    pub capture_mode: CaptureMode,
+    /// `None` = auto-detect. Otherwise an ISO code such as "fr" or "en".
+    pub language: Option<String>,
+    pub engine: Engine,
+    /// Local Whisper model file name (see `models.rs`).
+    pub model: String,
+    pub groq_api_key: Option<String>,
+    /// Keep `audio.wav` in the review folder (off by default: audio stays private).
+    pub keep_audio: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            hotkey_record: "Alt+Shift+V".into(),
+            hotkey_capture: "Alt+Shift+S".into(),
+            capture_mode: CaptureMode::ActiveWindow,
+            language: None,
+            engine: Engine::Local,
+            model: crate::models::DEFAULT_MODEL.into(),
+            groq_api_key: None,
+            keep_audio: false,
+        }
+    }
+}
+
+fn path(app: &AppHandle) -> Option<PathBuf> {
+    app.path()
+        .app_config_dir()
+        .ok()
+        .map(|d| d.join("settings.json"))
+}
+
+pub fn load(app: &AppHandle) -> Settings {
+    path(app)
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+#[allow(dead_code)] // used by the settings window (P1.13)
+pub fn save(app: &AppHandle, settings: &Settings) -> Result<(), String> {
+    let p = path(app).ok_or("No config folder")?;
+    if let Some(dir) = p.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let json = serde_json::to_string_pretty(settings).map_err(|e| e.to_string())?;
+    std::fs::write(p, json).map_err(|e| e.to_string())
+}

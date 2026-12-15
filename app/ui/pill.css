@@ -9,18 +9,77 @@ body {
 #pill {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 32px;
-  margin: 4px;
-  padding: 0 14px;
-  border-radius: 16px;
-  background: rgba(20, 20, 24, 0.88);
+  gap: 10px;
+  box-sizing: border-box;
+  height: 36px;
+  margin: 4px auto;
+  width: fit-content;
+  max-width: 292px;
+  padding: 0 16px;
+  border-radius: 18px;
+  background: rgba(20, 20, 24, 0.9);
   color: #f2f2f2;
   font-size: 13px;
+  white-space: nowrap;
+}
+#label {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .dot {
+  flex: none;
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: #888;
+}
+.meter {
+  flex: none;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+#level {
+  display: block;
+  height: 100%;
+  background: #ff2d55;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.1s linear;
+}
+#pill[data-state="recording"] .dot,
+#pill[data-state="captured"] .dot {
+  background: #ff2d55;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+#pill[data-state="processing"] .dot {
+  background: #ffb020;
+}
+#pill[data-state="ready"] .dot {
+  background: #34c759;
+}
+#pill[data-state="error"] .dot {
+  background: #ff3b30;
+}
+#pill:not([data-state="recording"]):not([data-state="captured"]) .meter {
+  display: none;
+}
+#pill.flash {
+  animation: flash 0.35s ease-out;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes flash {
+  0% {
+    background: rgba(255, 255, 255, 0.95);
+    color: #111;
+  }
+  100% {
+    background: rgba(20, 20, 24, 0.9);
+  }
 }

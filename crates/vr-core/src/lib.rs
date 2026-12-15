@@ -3,8 +3,10 @@
 //! - [`Word`]: a transcribed word with its timing.
 //! - [`align`]: places markers such as `[capture_01]` at the right word.
 //! - [`bundle`]: `review.md` + `meta.json` (SPEC §6).
+//! - [`audio`]: mono mixdown and resampling to 16 kHz.
 
 pub mod align;
+pub mod audio;
 pub mod bundle;
 
 use serde::{Deserialize, Serialize};

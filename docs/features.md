@@ -6,8 +6,8 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 
 | Feature | What it does | Phase | Status |
 |---|---|---|---|
-| Review session (CAP-01) | One hotkey to start, the same to stop. Talk freely while you use your app. | 1 | 📝 |
-| Floating pill (CAP-02) | A tiny bar shows you are recording, your voice level, the number of captures and the time. | 1 | 📝 |
+| Review session (CAP-01) | One hotkey (default `Alt+Shift+V`) to start, the same to stop. Talk freely while you use your app. | 1 | ✅ |
+| Floating pill (CAP-02) | A tiny bar shows you are recording, your voice level, the number of captures and the time. | 1 | ✅ |
 | Pause / resume (CAP-03) | Stop recording for a moment without ending the review. | 2 | 📝 |
 | Push-to-talk (CAP-04) | Record only while a key is held, if you prefer. | 2 | 📝 |
 | Text note (CAP-11) | Type a remark instead of saying it (noisy place, mic off). | 2 | 📝 |
@@ -16,10 +16,10 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 
 | Feature | What it does | Phase | Status |
 |---|---|---|---|
-| Screenshot (CAP-05) | One hotkey takes a screenshot of the active window (or the whole screen, setting). | 1 | 📝 |
-| Cursor marker (CAP-06) | Your mouse position is drawn on the screenshot so the agent knows what "this button" is. | 1 | 📝 |
-| Capture context (CAP-09) | Each screenshot remembers the app, window title, URL, size and scale. | 1 | 📝 |
-| Feedback (CAP-10) | A short sound and flash confirm each capture. | 1 | 📝 |
+| Screenshot (CAP-05) | One hotkey (default `Alt+Shift+S`) takes a screenshot of the active window (or the whole screen, setting). | 1 | ✅ |
+| Cursor marker (CAP-06) | Your mouse position is drawn on the screenshot so the agent knows what "this button" is. | 1 | ✅ |
+| Capture context (CAP-09) | Each screenshot remembers the app, window title, size and scale (browser URL: phase 2). | 1 | ✅ |
+| Feedback (CAP-10) | A short sound and flash confirm each capture. | 1 | ✅ |
 | Region capture (CAP-07) | Drag a rectangle to capture just one part. | 2 | 📝 |
 | Replay (CAP-08) | Saves the last few seconds as keyframes, for bugs that only show in motion. | 2 | 📝 |
 | Freeze & draw (ANN-01..03) | Freezes the screen so you can circle, point and write on it while you keep talking. Each stroke gets a number and its own moment in the transcript. | 2 | 📝 |
@@ -41,8 +41,8 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 
 | Feature | What it does | Phase | Status |
 |---|---|---|---|
-| One paste (EXP-02) | When you stop, `/vibe-review …` is in your clipboard. Paste it in your agent. | 1 | 📝 |
-| Local delivery (EXP-03) | If the agent is on your machine or in WSL, it reads the review directly. | 1 | 📝 |
+| One paste (EXP-02) | When you stop, `/vibe-review …` is in your clipboard. Paste it in your agent. | 1 | ✅ |
+| Local delivery (EXP-03) | If the agent is on your machine or in WSL, it reads the review directly. | 1 | ✅ |
 | Preview (EXP-06) | Optionally check the text and remove captures before sending. | 2 | 📝 |
 | Remote delivery (EXP-04/05) | For SSH or cloud agents: a temporary encrypted tunnel, used once, then closed. | 3 | 📝 |
 | Review files (EXP-07) | Export a `.vibereview` file: a tester or client can send you a review by Discord or email. | 3 | 📝 |
