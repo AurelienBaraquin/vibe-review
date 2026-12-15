@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: vr-core (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy -p vr-core --all-targets -- -D warnings
+      - run: cargo test -p vr-core
+
+  skill:
+    name: skill fetch script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck skill/vibe-review/scripts/fetch.sh
+      - name: fetch a fake review
+        run: |
+          mkdir -p /tmp/rev/2026-01-01T00-00-00_abcd/captures /tmp/proj
+          echo "# test [capture_01]" > /tmp/rev/2026-01-01T00-00-00_abcd/review.md
+          cd /tmp/proj && git init -q
+          sh "$GITHUB_WORKSPACE/skill/vibe-review/scripts/fetch.sh" /tmp/rev/2026-01-01T00-00-00_abcd
+          test -f .vibe-review/2026-01-01T00-00-00_abcd/review.md
+          grep -qxF ".vibe-review/" .gitignore
+
+  app:
+    name: app (Windows)
+    runs-on: windows-latest
+    env:
+      # Short target dir: MSVC's linker fails on paths over 260 characters.
+      CARGO_TARGET_DIR: C:\t
+      # whisper-rs-sys runs bindgen, which needs libclang (preinstalled with LLVM on the runner).
+      LIBCLANG_PATH: C:\Program Files\LLVM\bin
+    steps:
+      - uses: actions/checkout@v4
+      # MSVC developer environment: bindgen (whisper-rs-sys) needs the C headers.
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> C:\\t"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - run: npx tsc --noEmit
+        working-directory: app
+      - run: cargo clippy -p vibe-review --all-targets -- -D warnings
+      - run: cargo test -p vibe-review
+      - run: npm run tauri build
+        working-directory: app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vibe-review-windows-installer
+          path: C:\t\release\bundle\nsis\*.exe
+          if-no-files-found: error
