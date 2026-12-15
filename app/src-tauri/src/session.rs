@@ -15,7 +15,7 @@ use std::{
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_clipboard_manager::ClipboardExt;
-use vr_core::bundle::{capture_id, write_bundle, Event, Meta, BUNDLE_VERSION};
+use vr_core::bundle::{capture_id, write_bundle, CaptureKind, Event, Meta, BUNDLE_VERSION};
 
 use crate::{
     audio::{Level, Recorder},
@@ -249,6 +249,13 @@ pub fn take_capture(app: &AppHandle) {
                     id,
                     t,
                     file,
+                    raw_file: None,
+                    kind: match mode {
+                        capture::CaptureMode::ActiveWindow if c.context.app.is_some() => {
+                            CaptureKind::Window
+                        }
+                        _ => CaptureKind::Screen,
+                    },
                     cursor: c.cursor,
                     context: c.context,
                 };

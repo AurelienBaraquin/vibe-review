@@ -4,7 +4,9 @@
 //! - a marker goes to the word boundary closest to its time;
 //! - a marker during a silence goes right before the next word;
 //! - before the first word → at the start; after the last word → at the end;
-//! - markers at the same boundary keep their time order (then input order).
+//! - markers at the same boundary keep their time order (then input order);
+//! - freeze & draw: the capture uses the freeze time and each annotation its
+//!   stroke start, so a frozen capture always comes before its annotations.
 
 use crate::Word;
 
@@ -174,6 +176,44 @@ mod tests {
         ];
         let text = align(&words, &[m(0.7, "[c1]")]);
         assert_eq!(text, "bleu, [c1] la.");
+    }
+
+    #[test]
+    fn freeze_capture_then_annotations_in_one_silence() {
+        // Frozen at 3.36 s, two strokes drawn during the same pause.
+        let markers = [
+            m(3.45, "[capture_02 #2]"),
+            m(3.36, "[capture_02]"),
+            m(3.40, "[capture_02 #1]"),
+        ];
+        let text = align(&sample(), &markers);
+        assert!(
+            text.contains("bleu [capture_02] [capture_02 #1] [capture_02 #2] la"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn annotations_follow_the_words_said_while_drawing() {
+        // "un arbre ici [#1] et une maison là [#2]" while drawing.
+        let words = [
+            w("un", 0.0, 0.2),
+            w("arbre", 0.3, 0.6),
+            w("ici", 0.7, 0.9),
+            w("et", 1.4, 1.5),
+            w("une", 1.6, 1.7),
+            w("maison", 1.8, 2.2),
+            w("là", 2.3, 2.5),
+        ];
+        let markers = [
+            m(0.05, "[capture_01]"),
+            m(1.0, "[capture_01 #1]"),
+            m(2.6, "[capture_01 #2]"),
+        ];
+        assert_eq!(
+            align(&words, &markers),
+            "[capture_01] un arbre ici [capture_01 #1] et une maison là [capture_01 #2]"
+        );
     }
 
     #[test]

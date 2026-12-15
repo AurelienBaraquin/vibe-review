@@ -33,6 +33,46 @@ pub struct CaptureContext {
     pub scale: f64,
 }
 
+/// How a capture was taken.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CaptureKind {
+    /// Screenshot of the active window.
+    #[default]
+    Window,
+    /// Screenshot of a whole screen.
+    Screen,
+    /// Rectangle dragged on a frozen screen.
+    Region,
+    /// Frozen screen the user drew on (freeze & draw).
+    Freeze,
+}
+
+fn is_default_kind(k: &CaptureKind) -> bool {
+    *k == CaptureKind::Window
+}
+
+/// Drawing tool of an annotation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Tool {
+    Pen,
+    Arrow,
+    Rect,
+    Text,
+}
+
+impl Tool {
+    pub fn label(self) -> &'static str {
+        match self {
+            Tool::Pen => "pen",
+            Tool::Arrow => "arrow",
+            Tool::Rect => "rectangle",
+            Tool::Text => "text",
+        }
+    }
+}
+
 /// Something that happened during the session, stamped on the session clock.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -41,24 +81,67 @@ pub enum Event {
         id: String,
         t: f64,
         file: String,
+        /// Original image without drawings (freeze & draw only).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        raw_file: Option<String>,
+        #[serde(default, skip_serializing_if = "is_default_kind")]
+        kind: CaptureKind,
         /// Cursor position in capture pixels, when it was inside the capture.
         #[serde(skip_serializing_if = "Option::is_none")]
         cursor: Option<Point>,
         context: CaptureContext,
     },
+    /// One stroke drawn on a frozen capture (SPEC ANN-03/04).
+    Annotation {
+        /// Id of the capture it was drawn on.
+        capture: String,
+        /// 1-based number shown in the badge.
+        n: usize,
+        /// Time the stroke started.
+        t: f64,
+        tool: Tool,
+        /// CSS colour, e.g. "#ff2d55".
+        color: String,
+        /// Bounding box in capture pixels: x, y, width, height.
+        bbox: [i32; 4],
+        /// Points in capture pixels (pen: the stroke, arrow: start and end).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        path: Option<Vec<Point>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
+    },
+    /// Keyframes of the last seconds before the replay hotkey (SPEC CAP-08).
+    Replay {
+        id: String,
+        t: f64,
+        /// Frame files, oldest first.
+        frames: Vec<String>,
+        /// Seconds between two frames.
+        interval_s: f64,
+    },
+    /// Typed remark (SPEC CAP-11).
+    Note { t: f64, text: String },
 }
 
 impl Event {
     pub fn t(&self) -> f64 {
         match self {
-            Event::Capture { t, .. } => *t,
+            Event::Capture { t, .. }
+            | Event::Annotation { t, .. }
+            | Event::Replay { t, .. }
+            | Event::Note { t, .. } => *t,
         }
     }
 
     /// Text inserted in the transcript.
     pub fn marker(&self) -> String {
         match self {
-            Event::Capture { id, .. } => format!("[{id}]"),
+            Event::Capture { id, .. } | Event::Replay { id, .. } => format!("[{id}]"),
+            Event::Annotation { capture, n, .. } => format!("[{capture} #{n}]"),
+            Event::Note { text, .. } => {
+                let text = text.replace(['[', ']'], "").replace('\n', " ");
+                format!("[note: {}]", text.trim())
+            }
         }
     }
 }
@@ -83,6 +166,15 @@ pub fn capture_id(n: usize) -> String {
     format!("capture_{n:02}")
 }
 
+/// Name of a replay: `replay_01`… (1-based).
+pub fn replay_id(n: usize) -> String {
+    format!("replay_{n:02}")
+}
+
+fn plural(n: usize, word: &str) -> String {
+    format!("{n} {word}{}", if n == 1 { "" } else { "s" })
+}
+
 /// "2 min 14 s", "45 s".
 pub fn format_duration(seconds: f64) -> String {
     let total = seconds.round() as u64;
@@ -104,18 +196,29 @@ pub fn render_review_md(meta: &Meta) -> String {
             text: e.marker(),
         })
         .collect();
-    let captures: Vec<&Event> = meta
-        .events
-        .iter()
-        .filter(|e| matches!(e, Event::Capture { .. }))
-        .collect();
+    let count = |f: fn(&Event) -> bool| meta.events.iter().filter(|e| f(e)).count();
+    let captures = count(|e| matches!(e, Event::Capture { .. }));
+    let annotations = count(|e| matches!(e, Event::Annotation { .. }));
+    let replays = count(|e| matches!(e, Event::Replay { .. }));
+    let notes = count(|e| matches!(e, Event::Note { .. }));
 
-    let mut md = format!(
-        "# Vibe Review — {} ({}, {} capture{})\n\n",
-        meta.created,
+    let mut summary = vec![
         format_duration(meta.duration_s),
-        captures.len(),
-        if captures.len() == 1 { "" } else { "s" }
+        plural(captures, "capture"),
+    ];
+    for (n, word) in [
+        (annotations, "annotation"),
+        (replays, "replay"),
+        (notes, "note"),
+    ] {
+        if n > 0 {
+            summary.push(plural(n, word));
+        }
+    }
+    let mut md = format!(
+        "# Vibe Review — {} ({})\n\n",
+        meta.created,
+        summary.join(", ")
     );
 
     let transcript = align(&meta.words, &markers);
@@ -126,30 +229,81 @@ pub fn render_review_md(meta: &Meta) -> String {
         md.push('\n');
     }
 
-    if !captures.is_empty() {
+    if captures + replays > 0 {
         md.push_str("\n## Captures\n\n");
-        for event in captures {
-            let Event::Capture {
+    }
+    for event in &meta.events {
+        match event {
+            Event::Capture {
                 id,
                 t,
                 file,
+                kind,
                 cursor,
                 context,
-            } = event;
-            md.push_str(&format!("- `[{id}]` `{file}` — t={t:.1}s"));
-            if let Some(app) = &context.app {
-                md.push_str(&format!(", {app}"));
+                ..
+            } => {
+                md.push_str(&format!("- `[{id}]` `{file}` — t={t:.1}s"));
+                match kind {
+                    CaptureKind::Region => md.push_str(", region"),
+                    CaptureKind::Freeze => md.push_str(", frozen screen with drawings"),
+                    CaptureKind::Screen => md.push_str(", full screen"),
+                    CaptureKind::Window => {}
+                }
+                if let Some(app) = &context.app {
+                    md.push_str(&format!(", {app}"));
+                }
+                if let Some(title) = &context.title {
+                    md.push_str(&format!(", \"{title}\""));
+                }
+                if let Some(url) = &context.url {
+                    md.push_str(&format!(", {url}"));
+                }
+                if let Some(p) = cursor {
+                    md.push_str(&format!(", cursor at ({}, {})", p.x, p.y));
+                }
+                md.push('\n');
+                for a in meta.events.iter() {
+                    if let Event::Annotation {
+                        capture,
+                        n,
+                        tool,
+                        color,
+                        bbox: [x, y, w, h],
+                        text,
+                        ..
+                    } = a
+                    {
+                        if capture == id {
+                            md.push_str(&format!(
+                                "  - `#{n}` {} {color}, box x={x} y={y} w={w} h={h}",
+                                tool.label()
+                            ));
+                            if let Some(text) = text {
+                                md.push_str(&format!(": \"{text}\""));
+                            }
+                            md.push('\n');
+                        }
+                    }
+                }
             }
-            if let Some(title) = &context.title {
-                md.push_str(&format!(", \"{title}\""));
+            Event::Replay {
+                id,
+                t,
+                frames,
+                interval_s,
+            } => {
+                let dir = frames
+                    .first()
+                    .and_then(|f| f.rsplit_once('/'))
+                    .map(|(d, _)| d)
+                    .unwrap_or("replays");
+                md.push_str(&format!(
+                    "- `[{id}]` `{dir}/` — t={t:.1}s, {} every {interval_s:.1}s, oldest first\n",
+                    plural(frames.len(), "frame")
+                ));
             }
-            if let Some(url) = &context.url {
-                md.push_str(&format!(", {url}"));
-            }
-            if let Some(p) = cursor {
-                md.push_str(&format!(", cursor at ({}, {})", p.x, p.y));
-            }
-            md.push('\n');
+            Event::Annotation { .. } | Event::Note { .. } => {}
         }
     }
     md
@@ -202,6 +356,8 @@ mod tests {
                 id: capture_id(1),
                 t: 1.0,
                 file: "captures/capture_01.png".into(),
+                raw_file: None,
+                kind: CaptureKind::Window,
                 cursor: Some(Point { x: 812, y: 455 }),
                 context: CaptureContext {
                     app: Some("chrome.exe".into()),
@@ -243,6 +399,94 @@ This button [capture_01] is broken.
         meta.words.clear();
         meta.events.clear();
         assert!(render_review_md(&meta).contains("_(nothing was said)_"));
+    }
+
+    fn freeze_meta() -> Meta {
+        let mut meta = sample_meta();
+        meta.events = vec![
+            Event::Capture {
+                id: capture_id(1),
+                t: 0.5,
+                file: "captures/capture_01.png".into(),
+                raw_file: Some("captures/capture_01.raw.png".into()),
+                kind: CaptureKind::Freeze,
+                cursor: None,
+                context: CaptureContext {
+                    size: [1920, 1080],
+                    scale: 1.0,
+                    ..Default::default()
+                },
+            },
+            Event::Annotation {
+                capture: capture_id(1),
+                n: 1,
+                t: 0.9,
+                tool: Tool::Rect,
+                color: "#ff2d55".into(),
+                bbox: [10, 20, 30, 40],
+                path: None,
+                text: None,
+            },
+            Event::Annotation {
+                capture: capture_id(1),
+                n: 2,
+                t: 1.5,
+                tool: Tool::Text,
+                color: "#0a84ff".into(),
+                bbox: [100, 200, 60, 20],
+                path: None,
+                text: Some("tree".into()),
+            },
+            Event::Replay {
+                id: replay_id(1),
+                t: 1.95,
+                frames: vec![
+                    "replays/replay_01/frame_01.png".into(),
+                    "replays/replay_01/frame_02.png".into(),
+                ],
+                interval_s: 0.5,
+            },
+            Event::Note {
+                t: 0.1,
+                text: "check the [footer]\ncolour".into(),
+            },
+        ];
+        meta
+    }
+
+    #[test]
+    fn freeze_annotations_replays_and_notes() {
+        let expected = "\
+# Vibe Review — 2026-12-15 14:32 (2 min 14 s, 1 capture, 2 annotations, 1 replay, 1 note)
+
+[note: check the footer colour] This [capture_01] button [capture_01 #1] is [capture_01 #2] broken. [replay_01]
+
+## Captures
+
+- `[capture_01]` `captures/capture_01.png` — t=0.5s, frozen screen with drawings
+  - `#1` rectangle #ff2d55, box x=10 y=20 w=30 h=40
+  - `#2` text #0a84ff, box x=100 y=200 w=60 h=20: \"tree\"
+- `[replay_01]` `replays/replay_01/` — t=1.9s, 2 frames every 0.5s, oldest first
+";
+        assert_eq!(render_review_md(&freeze_meta()), expected);
+    }
+
+    #[test]
+    fn new_events_round_trip_and_old_bundles_still_parse() {
+        let meta = freeze_meta();
+        let json = serde_json::to_string(&meta).unwrap();
+        assert_eq!(serde_json::from_str::<Meta>(&json).unwrap(), meta);
+        // A phase 1 capture (no kind, no raw_file) still parses.
+        let old = r#"{"type":"capture","id":"capture_01","t":1.0,"file":"f.png","context":{"size":[1,1],"scale":1.0}}"#;
+        let e: Event = serde_json::from_str(old).unwrap();
+        assert!(matches!(
+            e,
+            Event::Capture {
+                kind: CaptureKind::Window,
+                raw_file: None,
+                ..
+            }
+        ));
     }
 
     #[test]

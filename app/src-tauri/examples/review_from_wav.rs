@@ -53,6 +53,8 @@ fn main() {
             id,
             t: *t,
             file,
+            raw_file: None,
+            kind: Default::default(),
             cursor: Some(Point { x: 160, y: 90 }),
             context: CaptureContext {
                 app: Some("example".into()),
