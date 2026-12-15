@@ -1,0 +1,187 @@
+# Vibe Review — Specification
+
+Status: draft v0.1 (2026-12-15). This is the source of truth for *what* Vibe Review does. *How* lives in [docs/architecture.md](docs/architecture.md); *when* in [docs/PLAN.md](docs/PLAN.md).
+
+## 1. Vision
+
+A free, open-source tool to review the output of a coding agent **by voice**, while taking screenshots and drawing on them. The result reaches **any** coding agent, **wherever** it runs, through a single paste.
+
+## 2. Principles
+
+1. **Zero cost** — for the maintainers (no hosted server) and for users (local transcription by default, free tunnels).
+2. **Invisible** — a few hotkeys and a small floating pill. No window to manage during a review.
+3. **One command to install** — for the app and for the skill. Unavoidable OS permissions are guided, not hidden.
+4. **Agent-agnostic** — works with any agent that has a shell. Skills and plugins are an improvement, never a requirement.
+5. **Capture is local** — the person testing is always on their own computer. Only the agent may be remote.
+6. **Privacy** — audio never leaves the machine unless the user opts into a cloud transcription API. Transfers are end-to-end encrypted.
+7. **Faithful** — the user's words are kept (~90 % verbatim). No rewriting of intent.
+
+## 3. Users
+
+- **Primary**: a developer using a coding agent (Claude Code, Codex, Cursor, Aider…) to build a website, app or game.
+- **Secondary**: a non-developer tester or client who records a review and sends it to the developer as a file.
+
+## 4. Components
+
+| Component | Runs on | Role |
+|---|---|---|
+| **App** | Tester's computer | Hotkeys, mic, captures, freeze & draw, transcription, bundle, transfer |
+| **Skill** (`/vibe-review`) | Where the agent runs | Fetches the bundle, explains to the agent how to read it |
+| **Transport** | Between both | Local read, or ephemeral encrypted tunnel, or a `.vibereview` file |
+
+## 5. Functional requirements
+
+IDs are referenced by issues and docs. Phase = target phase in the plan.
+
+### 5.1 Capture (CAP)
+
+| ID | Requirement | Phase |
+|---|---|---|
+| CAP-01 | Global hotkey starts/stops a review session; a single clock starts at t=0 | 1 |
+| CAP-02 | Floating pill while recording: voice level, capture count, elapsed time | 1 |
+| CAP-03 | Pause / resume a session | 2 |
+| CAP-04 | Optional push-to-talk mode | 2 |
+| CAP-05 | Global hotkey takes a screenshot of the active window or full screen (setting) and records its timestamp | 1 |
+| CAP-06 | Cursor position drawn on the screenshot (semi-transparent marker) and stored in metadata | 1 |
+| CAP-07 | Region capture hotkey (drag a rectangle) | 2 |
+| CAP-08 | Replay hotkey: keep the last ~5 s as a few keyframes, for motion bugs | 2 |
+| CAP-09 | Context metadata per capture: window title, app name, browser URL when available, window size, display scale | 1 |
+| CAP-10 | Sound and visual feedback on each capture | 1 |
+| CAP-11 | Text note hotkey: type a remark instead of speaking | 2 |
+| CAP-12 | All hotkeys configurable, including mouse side buttons | 1 (keyboard) / 2 (mouse) |
+
+### 5.2 Annotation (ANN)
+
+| ID | Requirement | Phase |
+|---|---|---|
+| ANN-01 | Freeze & draw hotkey: capture, show it full screen over everything, release the mouse; the mic keeps recording | 2 |
+| ANN-02 | Tools: pen, arrow, rectangle, text, undo | 2 |
+| ANN-03 | One stroke = one annotation: numbered badge, distinct color, own timestamp | 2 |
+| ANN-04 | Annotation coordinates (bounding box, path) exported in metadata, in capture pixels | 2 |
+| ANN-05 | Blur tool to hide sensitive information | 2 |
+
+### 5.3 Transcription & alignment (TRX)
+
+| ID | Requirement | Phase |
+|---|---|---|
+| TRX-01 | Local transcription by default (whisper.cpp), model downloaded on first run | 1 |
+| TRX-02 | Optional cloud transcription with the user's own key (Groq first) | 1 |
+| TRX-03 | Word-level timestamps; markers inserted at the word boundary closest to each event | 1 |
+| TRX-04 | Edge cases: event during silence → before next word; bursts keep order; freeze & draw uses freeze time for the capture and stroke start time for each annotation | 1 / 2 |
+| TRX-05 | Project glossary passed to the recognizer as a hint | 2 |
+| TRX-06 | Language auto-detection, overridable | 1 |
+| TRX-07 | No extra LLM cleanup pass: the raw transcript is sent; the skill tells the agent to ignore disfluencies | 1 |
+
+### 5.4 Export & transport (EXP)
+
+| ID | Requirement | Phase |
+|---|---|---|
+| EXP-01 | Review bundle format (see §6) | 1 |
+| EXP-02 | On stop, copy `/vibe-review <source>` to the clipboard | 1 |
+| EXP-03 | Automatic transport choice: local path when the agent can read it, tunnel otherwise (user can force) | 1 (local) / 3 |
+| EXP-04 | Ephemeral tunnel providers: Cloudflare Quick Tunnel (default), bore, localhost.run, ngrok, Tailscale Funnel, `ssh -R` | 3 |
+| EXP-05 | End-to-end encryption, one-time token, single file served, auto-close after download or 15 min | 3 |
+| EXP-06 | Optional preview before sending: edit transcript, remove captures | 2 |
+| EXP-07 | Export / import a `.vibereview` file (for testers sending reviews to a developer) | 3 |
+| EXP-08 | Local history of reviews, re-send an old one | 3 |
+
+### 5.5 Agent side (AGT)
+
+| ID | Requirement | Phase |
+|---|---|---|
+| AGT-01 | Skill fetch script: local path, URL (download + decrypt + verify), or `.vibereview` file → `.vibe-review/<id>/`, added to `.gitignore` | 1 / 3 |
+| AGT-02 | Reading instructions: markers, annotations, coordinates, context; ask before large changes | 1 |
+| AGT-03 | Review follow-up: agent writes a checklist of points with status (done / needs clarification / skipped) for the next review | 3 |
+| AGT-04 | Self-contained fallback: the pasted text also works for agents without skill support | 3 |
+| AGT-05 | One-command skill install, global or per repo (for cloud sessions) | 1 (manual) / 3 |
+
+### 5.6 Later
+
+Browser extension "web mode" (console errors, clicked element selector), mobile capture, macOS (phase 4), Linux (phase 5).
+
+## 6. Review bundle format (EXP-01)
+
+```
+<review-id>/                      e.g. 2026-12-15T14-32-08_a1b2
+  review.md                       transcript with markers, human readable
+  meta.json                       machine-readable details
+  captures/capture_01.png
+  captures/capture_02.png         annotated version (what the agent should look at)
+  captures/capture_02.raw.png     original, without drawings
+  replays/replay_01/frame_01.png  keyframes of a replay
+```
+
+**Markers** in `review.md`:
+
+| Marker | Meaning |
+|---|---|
+| `[capture_01]` | Screenshot taken at that moment |
+| `[capture_02 #1]` | Annotation 1 drawn on capture 2 |
+| `[replay_01]` | Replay of the last seconds |
+| `[note: text]` | Typed note |
+
+**`review.md` example**
+
+```markdown
+# Vibe Review — 2026-12-15 14:32 (2 min 14 s, 3 captures)
+
+When I hover the Play button the shadow is cut on the right [capture_01] and uh
+in level 1 I want a tree here [capture_02 #1] and a house there [capture_02 #2].
+When the character jumps against the left wall he gets stuck [replay_01].
+```
+
+**`meta.json` sketch**
+
+```json
+{
+  "version": 1,
+  "id": "2026-12-15T14-32-08_a1b2",
+  "duration_s": 134.2,
+  "language": "fr",
+  "transcriber": "whisper.cpp large-v3-turbo-q5",
+  "events": [
+    { "type": "capture", "id": "capture_01", "t": 3.42,
+      "file": "captures/capture_01.png",
+      "cursor": { "x": 812, "y": 455 },
+      "context": { "app": "chrome.exe", "title": "My Shop", "url": "http://localhost:5173/", "size": [1600, 900], "scale": 1.25 } },
+    { "type": "annotation", "capture": "capture_02", "n": 1, "t": 9.1,
+      "tool": "pen", "color": "#ff2d55", "bbox": [120, 300, 80, 90] }
+  ],
+  "words": [ { "w": "When", "start": 0.40, "end": 0.55 } ]
+}
+```
+
+## 7. Transport protocol (EXP-02..05)
+
+The command copied to the clipboard is:
+
+```
+/vibe-review <source>
+```
+
+where `<source>` is one of:
+
+- a **local path** (Windows path and its WSL equivalent are both given when relevant);
+- `https://<tunnel-host>/<token>#k=<key>&h=<sha256>` — remote fetch;
+- a path to a `.vibereview` file.
+
+Remote transfer (proposal, to validate in phase 3):
+
+- The bundle is zipped, then encrypted so that it can be decrypted with stock `openssl` (`enc -aes-256-cbc -pbkdf2`), with Python/Node fallbacks. Integrity is checked against the SHA-256 given in the command.
+- The key and hash live in the URL fragment: they are pasted to the agent but never sent to the tunnel provider.
+- The app serves only that file, once, behind a random token, and closes the tunnel after download or 15 minutes.
+
+## 8. Non-goals
+
+- No hosted relay, account system or paid tier.
+- No LLM rewriting of what the user said.
+- No video recording sent to agents (they read images, not video).
+- Not a general bug tracker.
+
+## 9. Open questions
+
+- Reliability of free tunnels over time → keep several providers.
+- Local Whisper speed on modest CPUs → measure in phase 0.
+- Drawing over exclusive-fullscreen games → fall back to a separate window.
+- Code signing costs money (Windows SmartScreen, macOS notarization) → look at free OSS signing programs; otherwise document the warnings.
+- Exact skill support across agents at release time → verify, keep AGT-04 fallback.

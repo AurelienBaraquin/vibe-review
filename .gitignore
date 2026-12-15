@@ -1,0 +1,28 @@
+# Rust / Tauri
+target/
+app/src-tauri/gen/
+
+# Node
+node_modules/
+dist/
+
+# Whisper models and recordings
+models/
+*.bin
+*.gguf
+*.wav
+
+# Review bundles produced while testing
+.vibe-review/
+*.vibereview
+
+# Secrets & local config
+.env
+.env.*
+*.local.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

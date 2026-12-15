@@ -1,0 +1,62 @@
+# Features
+
+Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ done. IDs refer to [SPEC.md](../SPEC.md).
+
+## Recording a review
+
+| Feature | What it does | Phase | Status |
+|---|---|---|---|
+| Review session (CAP-01) | One hotkey to start, the same to stop. Talk freely while you use your app. | 1 | 📝 |
+| Floating pill (CAP-02) | A tiny bar shows you are recording, your voice level, the number of captures and the time. | 1 | 📝 |
+| Pause / resume (CAP-03) | Stop recording for a moment without ending the review. | 2 | 📝 |
+| Push-to-talk (CAP-04) | Record only while a key is held, if you prefer. | 2 | 📝 |
+| Text note (CAP-11) | Type a remark instead of saying it (noisy place, mic off). | 2 | 📝 |
+
+## Showing what you mean
+
+| Feature | What it does | Phase | Status |
+|---|---|---|---|
+| Screenshot (CAP-05) | One hotkey takes a screenshot of the active window (or the whole screen, setting). | 1 | 📝 |
+| Cursor marker (CAP-06) | Your mouse position is drawn on the screenshot so the agent knows what "this button" is. | 1 | 📝 |
+| Capture context (CAP-09) | Each screenshot remembers the app, window title, URL, size and scale. | 1 | 📝 |
+| Feedback (CAP-10) | A short sound and flash confirm each capture. | 1 | 📝 |
+| Region capture (CAP-07) | Drag a rectangle to capture just one part. | 2 | 📝 |
+| Replay (CAP-08) | Saves the last few seconds as keyframes, for bugs that only show in motion. | 2 | 📝 |
+| Freeze & draw (ANN-01..03) | Freezes the screen so you can circle, point and write on it while you keep talking. Each stroke gets a number and its own moment in the transcript. | 2 | 📝 |
+| Coordinates (ANN-04) | The exact position of each drawing is given to the agent — handy to place objects in a 2D game. | 2 | 📝 |
+| Blur (ANN-05) | Hide private information before sending. | 2 | 📝 |
+| Custom hotkeys (CAP-12) | Change every shortcut, including mouse side buttons. | 1 / 2 | 📝 |
+
+## Turning voice into text
+
+| Feature | What it does | Phase | Status |
+|---|---|---|---|
+| Local transcription (TRX-01) | Whisper runs on your computer. Free and private. | 1 | 📝 |
+| Cloud transcription (TRX-02) | Optional, faster, with your own Groq key. | 1 | 📝 |
+| Captures in the right place (TRX-03/04) | Every capture and drawing is inserted at the exact word you were saying. | 1 | 📝 |
+| Language detection (TRX-06) | Talk in your language; it is detected automatically. | 1 | 📝 |
+| Project glossary (TRX-05) | Teach it your component and game names so they are transcribed correctly. | 2 | 📝 |
+
+## Sending it to the agent
+
+| Feature | What it does | Phase | Status |
+|---|---|---|---|
+| One paste (EXP-02) | When you stop, `/vibe-review …` is in your clipboard. Paste it in your agent. | 1 | 📝 |
+| Local delivery (EXP-03) | If the agent is on your machine or in WSL, it reads the review directly. | 1 | 📝 |
+| Preview (EXP-06) | Optionally check the text and remove captures before sending. | 2 | 📝 |
+| Remote delivery (EXP-04/05) | For SSH or cloud agents: a temporary encrypted tunnel, used once, then closed. | 3 | 📝 |
+| Review files (EXP-07) | Export a `.vibereview` file: a tester or client can send you a review by Discord or email. | 3 | 📝 |
+| History (EXP-08) | Find and re-send past reviews. | 3 | 📝 |
+
+## On the agent side
+
+| Feature | What it does | Phase | Status |
+|---|---|---|---|
+| `/vibe-review` skill (AGT-01/02) | Fetches the review and teaches the agent how to read it. | 1 | 📝 |
+| Follow-up checklist (AGT-03) | The agent lists each point with a status; your next review can confirm them. | 3 | 📝 |
+| Works without skills (AGT-04) | The pasted text is enough for agents that do not support skills. | 3 | 📝 |
+| One-command install (AGT-05) | Install the skill globally or in a repo (for cloud sessions). | 3 | 📝 |
+
+## Later
+
+Web mode (browser extension: console errors, clicked element), mobile, macOS (phase 4), Linux (phase 5).
