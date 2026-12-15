@@ -31,7 +31,7 @@ A free, open-source tool to review the output of a coding agent **by voice**, wh
 
 ## 5. Functional requirements
 
-IDs are referenced by issues and docs. Phase = target phase in the plan.
+IDs are referenced by the plan, commits and docs. Phase = target phase in the plan.
 
 ### 5.1 Capture (CAP)
 

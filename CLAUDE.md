@@ -31,7 +31,7 @@ Update this table when the layout changes.
 ## Conventions
 
 - Language of code, comments, docs, commits, issues: **English**. The maintainer may talk to you in French; answer in French but write repo content in English.
-- Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`), one logical change per commit. Reference the issue (`#12`) and requirement ID when relevant.
+- Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`), one logical change per commit. Reference the plan task ID (`P1.3`) and requirement ID when relevant.
 - Rust: `cargo fmt` and `cargo clippy -- -D warnings` must pass. UI: the formatter configured in `app/ui`.
 - Pure logic (alignment, bundle writing, encryption) lives in testable modules with unit tests. The alignment algorithm must always have tests for the edge cases in SPEC TRX-04.
 - Never commit Whisper models, recordings, real captures, secrets or `.vibe-review/` folders.
@@ -42,7 +42,7 @@ Update this table when the layout changes.
 Documentation is part of the work, not an afterthought.
 
 - **Same change, same commit/PR**: a feature that changes behaviour updates `docs/features.md` (status + how to use) and, if relevant, `SPEC.md`, `docs/architecture.md` and `README.md`.
-- **Coherence checkpoint at the end of every phase** (and of any large piece of work). It is a task in `docs/PLAN.md` and an issue on GitHub. Checklist:
+- **Coherence checkpoint at the end of every phase** (and of any large piece of work). It is a task in `docs/PLAN.md`. Checklist:
   - [ ] `README.md` matches reality (features, supported environments, install).
   - [ ] `CLAUDE.md` matches the repo layout, commands and conventions.
   - [ ] `SPEC.md` requirements and phases match what was built or decided.
@@ -54,9 +54,9 @@ Documentation is part of the work, not an afterthought.
 
 ## Workflow
 
-1. Pick the next unchecked task in `docs/PLAN.md` (each has a GitHub issue).
+1. Pick the next unchecked task in `docs/PLAN.md`.
 2. Read the related SPEC requirement.
-3. Implement with tests, update docs, commit referencing the issue.
+3. Implement with tests, update docs, commit referencing the task ID.
 4. Tick the task in `docs/PLAN.md`.
 
 ## Commands

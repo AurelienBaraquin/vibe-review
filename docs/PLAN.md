@@ -2,7 +2,7 @@
 
 The project is built in phases. Each phase ends with a **usable result**, an **exit criterion** and a **documentation coherence checkpoint** (see [CLAUDE.md](../CLAUDE.md#documentation-rule-important)).
 
-Each task has an ID (`P1.3`) used as the prefix of its GitHub issue title, and the GitHub milestone has the phase name. Tick tasks here as they are done.
+Each task has an ID (`P1.3`), referenced in commit messages. This file is the only task tracker: tick tasks here as they are done.
 
 | Phase | Goal | Release |
 |---|---|---|
@@ -19,7 +19,7 @@ Each task has an ID (`P1.3`) used as the prefix of its GitHub issue title, and t
 
 **Goal**: a documented repo and proof that every risky technical piece works on Windows.
 
-- [x] P0.1 Create the public repo, license, README, SPEC, CLAUDE.md, docs, plan, issues
+- [x] P0.1 Create the public repo, license, README, SPEC, CLAUDE.md, docs, plan
 - [ ] P0.2 Scaffold the Tauri 2 app (`app/`), tray icon, empty settings window; fill the *Commands* section of CLAUDE.md
 - [ ] P0.3 Spike: global hotkeys that work while another app (browser, game) has focus
 - [ ] P0.4 Spike: capture the active window and the full screen, with cursor position, on a HiDPI display
@@ -52,7 +52,7 @@ Each task has an ID (`P1.3`) used as the prefix of its GitHub issue title, and t
 - [ ] P1.12 Skill v1: `SKILL.md` + local fetch script + reading instructions + `.gitignore` handling (AGT-01, AGT-02)
 - [ ] P1.13 Settings: keyboard hotkeys, capture mode, engine, language (CAP-12 keyboard)
 - [ ] P1.14 Windows installer and release v0.1.0 via CI
-- [ ] P1.15 Dogfooding: use it for every review for 2 weeks, log friction as issues
+- [ ] P1.15 Dogfooding: use it for every review for 2 weeks, log friction as tasks in this plan
 - [ ] P1.16 **Documentation coherence checkpoint**
 
 **Exit criterion**: the maintainer prefers Vibe Review to manual screenshots for 2 weeks. If not, rethink before phase 2.
