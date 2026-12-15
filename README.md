@@ -2,7 +2,7 @@
 
 **Review what your coding agent built by talking, screenshotting and drawing — then hand it all back in one paste.**
 
-> 🚧 **Early development.** The core loop works on Windows (talk + screenshots → transcript with markers → local agent), built from source. Drawing, remote agents and other systems come next: see the [plan](docs/PLAN.md).
+> 🚧 **Early development.** Works on Windows, built from source: talk, screenshots, drawing on a frozen screen, short replays, typed notes, optional preview → transcript with markers → local agent. Remote agents and other systems come next: see the [plan](docs/PLAN.md).
 
 You just asked Claude Code, Codex or Cursor to build a website, an app or a game. Now you want to review it. Today that means: switch window, take a screenshot, paste it, type three lines to explain which button is wrong, repeat ten times.
 

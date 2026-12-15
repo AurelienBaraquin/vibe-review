@@ -79,7 +79,7 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P2.16 GPU transcription spike (CUDA / Vulkan builds), decision in ADR 0007: opt-in features, Vulkan in CI next
 - [x] P2.17 Skill v2: annotations, replays, notes, regions, project (AGT-02)
 - [ ] P2.13 Release v0.2.0 — only when the maintainer asks
-- [ ] P2.14 **Documentation coherence checkpoint**
+- [x] P2.14 **Documentation coherence checkpoint**
 
 **Exit criterion**: a game scene can be described by drawing ("tree here, house there") and the agent places things correctly.
 
