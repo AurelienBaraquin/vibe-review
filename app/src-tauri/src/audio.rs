@@ -32,7 +32,6 @@ impl Level {
     }
 }
 
-#[allow(dead_code)] // sample_rate is used by transcription (P0.6)
 pub struct Recording {
     pub path: PathBuf,
     pub sample_rate: u32,
@@ -157,7 +156,6 @@ where
         .map_err(|e| format!("Microphone stream: {e}"))
 }
 
-#[allow(dead_code)] // wired in P0.6
 /// Reads a mono WAV written by [`Recorder`] and returns 16 kHz samples for Whisper.
 pub fn load_for_whisper(rec: &Recording) -> Result<Vec<f32>, String> {
     let mut reader = hound::WavReader::open(&rec.path).map_err(|e| e.to_string())?;

@@ -25,16 +25,16 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 | Freeze & draw (ANN-01..03) | Freezes the screen so you can circle, point and write on it while you keep talking. Each stroke gets a number and its own moment in the transcript. | 2 | 📝 |
 | Coordinates (ANN-04) | The exact position of each drawing is given to the agent — handy to place objects in a 2D game. | 2 | 📝 |
 | Blur (ANN-05) | Hide private information before sending. | 2 | 📝 |
-| Custom hotkeys (CAP-12) | Change every shortcut, including mouse side buttons. | 1 / 2 | 📝 |
+| Custom hotkeys (CAP-12) | Change every shortcut in the settings (tray icon → Settings). Mouse side buttons come in phase 2. | 1 / 2 | 🚧 |
 
 ## Turning voice into text
 
 | Feature | What it does | Phase | Status |
 |---|---|---|---|
-| Local transcription (TRX-01) | Whisper runs on your computer. Free and private. | 1 | 📝 |
-| Cloud transcription (TRX-02) | Optional, faster, with your own Groq key. | 1 | 📝 |
-| Captures in the right place (TRX-03/04) | Every capture and drawing is inserted at the exact word you were saying. | 1 | 🚧 |
-| Language detection (TRX-06) | Talk in your language; it is detected automatically. | 1 | 📝 |
+| Local transcription (TRX-01) | Whisper runs on your computer. Free and private. The model (~190 MB) is downloaded on first use; pick a bigger one in the settings for better quality. | 1 | ✅ |
+| Cloud transcription (TRX-02) | Optional, faster, with your own Groq key (Settings → Engine). | 1 | 🚧 |
+| Captures in the right place (TRX-03/04) | Every capture and drawing is inserted at the exact word you were saying. | 1 | ✅ |
+| Language detection (TRX-06) | Talk in your language; it is detected automatically, or force it in the settings. | 1 | ✅ |
 | Project glossary (TRX-05) | Teach it your component and game names so they are transcribed correctly. | 2 | 📝 |
 
 ## Sending it to the agent

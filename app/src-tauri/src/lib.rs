@@ -14,6 +14,15 @@ use tauri::{
 };
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
+/// Local Whisper transcription, exposed for the benchmark example.
+pub fn transcribe_local(
+    model: &std::path::Path,
+    audio: &[f32],
+    language: Option<&str>,
+) -> Result<(Vec<vr_core::Word>, Option<String>), String> {
+    transcribe::local(model, audio, language).map(|t| (t.words, t.language))
+}
+
 /// Sends a line to the development log shown in the settings window.
 pub fn log(app: &AppHandle, line: impl Into<String>) {
     let line = line.into();
@@ -116,8 +125,52 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+#[derive(serde::Serialize)]
+struct ModelInfo {
+    file: &'static str,
+    label: &'static str,
+    installed: bool,
+}
+
+#[tauri::command]
+fn get_settings(state: tauri::State<session::State>) -> settings::Settings {
+    state.settings.lock().unwrap().clone()
+}
+
+/// Saves the settings and re-registers the hotkeys. On a hotkey error the
+/// previous settings are restored so the app never ends up without hotkeys.
+#[tauri::command]
+fn save_settings(app: AppHandle, new: settings::Settings) -> Result<(), String> {
+    let state = app.state::<session::State>();
+    let previous = std::mem::replace(&mut *state.settings.lock().unwrap(), new.clone());
+    if let Err(e) = register_hotkeys(&app) {
+        *state.settings.lock().unwrap() = previous;
+        let _ = register_hotkeys(&app);
+        return Err(e);
+    }
+    settings::save(&app, &new)
+}
+
+#[tauri::command]
+fn list_models(app: AppHandle) -> Vec<ModelInfo> {
+    let dir = models::dir(&app).ok();
+    models::MODELS
+        .iter()
+        .map(|(file, label)| ModelInfo {
+            file,
+            label,
+            installed: dir.as_ref().is_some_and(|d| d.join(file).exists()),
+        })
+        .collect()
+}
+
 pub fn run() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            get_settings,
+            save_settings,
+            list_models
+        ])
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(session::State::default())

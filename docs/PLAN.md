@@ -24,10 +24,10 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P0.3 Spike: global hotkeys that work while another app (browser, game) has focus
 - [x] P0.4 Spike: capture the active window and the full screen, with cursor position, on a HiDPI display
 - [x] P0.5 Spike: record the mic to a 16 kHz mono WAV with a shared session clock
-- [ ] P0.6 Spike: whisper.cpp from Rust with word timestamps; benchmark French on CPU (small, medium, large-v3-turbo q5) and pick the default model
+- [x] P0.6 Spike: whisper.cpp from Rust with word timestamps; benchmark French on CPU (small, medium, large-v3-turbo q5) and pick the default model (ADR 0004)
 - [ ] P0.7 Spike: transparent always-on-top window (for the pill and future drawing overlay), including over a fullscreen game — pill done and never takes focus; fullscreen-game check left
 - [ ] P0.8 CI: GitHub Actions building the Windows app and running tests on each push
-- [ ] P0.9 ADRs for the decisions confirmed by the spikes (stack, model, capture library)
+- [x] P0.9 ADRs for the decisions confirmed by the spikes (stack, model, capture library)
 - [ ] P0.10 **Documentation coherence checkpoint**
 
 **Exit criterion**: each spike works on the maintainer's Windows machine; the Whisper benchmark is written down in an ADR.
@@ -44,13 +44,13 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P1.4 Cursor marker drawn on captures + stored in metadata (CAP-06)
 - [x] P1.5 Capture context metadata: app, title, size, scale (CAP-09) — browser URL moved to P2.15
 - [x] P1.6 Capture feedback: sound + flash (CAP-10)
-- [ ] P1.7 Local transcription with whisper.cpp, model download on first run, language detection (TRX-01, TRX-06)
-- [ ] P1.8 Optional Groq transcription with the user's key (TRX-02)
+- [x] P1.7 Local transcription with whisper.cpp, model download on first run, language detection (TRX-01, TRX-06)
+- [ ] P1.8 Optional Groq transcription with the user's key (TRX-02) — code done, not yet tested with a real key
 - [x] P1.9 Aligner: insert markers at word boundaries, edge cases, unit tests (TRX-03, TRX-04)
 - [x] P1.10 Bundle writer: `review.md`, `meta.json`, images (EXP-01)
 - [x] P1.11 Clipboard command with local path, Windows and WSL forms (EXP-02, EXP-03 local)
 - [ ] P1.12 Skill v1: `SKILL.md` + local fetch script + reading instructions + `.gitignore` handling (AGT-01, AGT-02)
-- [ ] P1.13 Settings: keyboard hotkeys, capture mode, engine, language (CAP-12 keyboard)
+- [x] P1.13 Settings: keyboard hotkeys, capture mode, engine, language (CAP-12 keyboard)
 - [ ] P1.14 Windows installer and release v0.1.0 via CI
 - [ ] P1.15 Dogfooding: use it for every review for 2 weeks, log friction as tasks in this plan
 - [ ] P1.16 **Documentation coherence checkpoint**

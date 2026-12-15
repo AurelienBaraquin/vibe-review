@@ -62,7 +62,6 @@ pub fn load(app: &AppHandle) -> Settings {
         .unwrap_or_default()
 }
 
-#[allow(dead_code)] // used by the settings window (P1.13)
 pub fn save(app: &AppHandle, settings: &Settings) -> Result<(), String> {
     let p = path(app).ok_or("No config folder")?;
     if let Some(dir) = p.parent() {

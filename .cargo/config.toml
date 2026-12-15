@@ -1,0 +1,15 @@
+# Build settings for whisper.cpp (compiled by whisper-rs-sys through CMake).
+# whisper-rs-sys forwards every GGML_* and CMAKE_* environment variable to CMake.
+# See docs/decisions/0004-local-whisper.md.
+#
+# Windows/MSVC only for now (phases 0-3). Revisit for macOS/Linux in phase 4.
+[env]
+# MSVC cannot auto-detect CPU features ("native"): enable AVX2 explicitly.
+GGML_NATIVE = "OFF"
+GGML_AVX = "ON"
+GGML_AVX2 = "ON"
+GGML_FMA = "ON"
+GGML_F16C = "ON"
+# The cmake crate leaves out optimisation flags with the Visual Studio generator.
+CMAKE_C_FLAGS_RELEASE = "/O2 /Ob2 /DNDEBUG"
+CMAKE_CXX_FLAGS_RELEASE = "/O2 /Ob2 /DNDEBUG"

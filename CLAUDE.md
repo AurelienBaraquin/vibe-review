@@ -18,6 +18,8 @@ Vibe Review is a free, open-source desktop app that lets a developer review what
 | `Cargo.toml` | Rust workspace (`crates/vr-core`, `app/src-tauri`); toolchain pinned to stable in `rust-toolchain.toml` |
 | `crates/vr-core/` | Pure logic, no OS: `Word`, `align` (markers in the transcript), `bundle` (`review.md` + `meta.json`). Fully unit tested |
 | `app/` | Tauri 2 desktop app: Rust in `app/src-tauri/src`, vanilla TypeScript UI in `app/ui` (`index.html` = settings, `pill.html` = floating pill) |
+| `scripts/win-dev.cmd` | Runs a command in the Windows build environment (MSVC + libclang) |
+| `.cargo/config.toml` | whisper.cpp build flags (AVX2, optimisation) |
 | `skill/vibe-review/` | The `/vibe-review` skill: `SKILL.md` + `scripts/fetch.sh` (POSIX sh: Git Bash, WSL, Linux, macOS) |
 
 Update this table when the layout changes.
@@ -63,15 +65,20 @@ Documentation is part of the work, not an afterthought.
 
 ## Commands
 
-Prerequisites (Windows): Rust (rustup), Node 22+, Visual Studio Build Tools (C++), CMake, WebView2.
+Prerequisites (Windows): Rust (rustup), Node 22+, Visual Studio Build Tools (C++), CMake, WebView2, LLVM (`winget install LLVM.LLVM`, needed by bindgen for whisper.cpp).
+
+Anything that compiles the app crate (whisper.cpp) must run inside the MSVC environment: prefix it with `scripts\win-dev.cmd` (sets up `vcvars64` and `LIBCLANG_PATH`). `vr-core` alone builds without it. whisper.cpp build flags (AVX2, `/O2`) live in `.cargo/config.toml`: without them transcription is ~9x slower.
 
 ```sh
-cd app && npm install          # once
-cd app && npm run tauri dev    # run the app with hot reload
-cargo test --workspace         # all tests (vr-core logic)
-cargo fmt --all --check        # formatting
-cargo clippy --workspace -- -D warnings
-cd app && npm run tauri build  # Windows installer (NSIS) in target/release/bundle
+cd app && npm install                                   # once
+scripts\win-dev.cmd npm --prefix app run tauri dev      # run the app with hot reload
+scripts\win-dev.cmd cargo test --workspace              # all tests
+cargo fmt --all --check                                 # formatting
+scripts\win-dev.cmd cargo clippy --workspace --all-targets -- -D warnings
+scripts\win-dev.cmd npm --prefix app run tauri build    # Windows installer (NSIS) in target/release/bundle
+# Benchmarks / end-to-end without mic (release):
+scripts\win-dev.cmd cargo run --release -p vibe-review --example bench -- <wav> <model>...
+scripts\win-dev.cmd cargo run --release -p vibe-review --example review_from_wav -- <wav> <model> <out_dir> <t1> [t2...]
 ```
 
 **Windows path length**: the MSVC linker fails with `LNK1104` when paths exceed 260 characters. Clone the repo in a short path (e.g. `C:\dev\vibe-review`) or set `CARGO_TARGET_DIR` to a short folder.
