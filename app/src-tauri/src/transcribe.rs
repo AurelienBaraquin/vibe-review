@@ -35,6 +35,7 @@ pub fn run(app: &AppHandle, rec: &Recording, settings: &Settings) -> Result<Tran
         });
     }
     let language = settings.language.as_deref();
+    let prompt = Some(settings.vocabulary.trim()).filter(|p| !p.is_empty());
     match settings.engine {
         Engine::Groq => {
             let key = settings
@@ -42,7 +43,7 @@ pub fn run(app: &AppHandle, rec: &Recording, settings: &Settings) -> Result<Tran
                 .as_deref()
                 .filter(|k| !k.is_empty())
                 .ok_or("Groq is selected but no API key is set")?;
-            groq(key, &samples, language)
+            groq(key, &samples, language, prompt)
         }
         Engine::Local => {
             let model = models::ensure(app, &settings.model, |pct| {
@@ -59,13 +60,19 @@ pub fn run(app: &AppHandle, rec: &Recording, settings: &Settings) -> Result<Tran
                     message: "Transcribing…".into(),
                 },
             );
-            local(&model, &samples, language)
+            local(&model, &samples, language, prompt)
         }
     }
 }
 
 /// Transcribes 16 kHz mono samples with a local whisper.cpp model.
-pub fn local(model: &Path, samples: &[f32], language: Option<&str>) -> Result<Transcript, String> {
+/// `prompt`: vocabulary given to Whisper as context, so proper nouns are spelled right.
+pub fn local(
+    model: &Path,
+    samples: &[f32],
+    language: Option<&str>,
+    prompt: Option<&str>,
+) -> Result<Transcript, String> {
     let ctx = WhisperContext::new_with_params(
         model.to_str().ok_or("Model path is not valid UTF-8")?,
         WhisperContextParameters::default(),
@@ -89,6 +96,9 @@ pub fn local(model: &Path, samples: &[f32], language: Option<&str>) -> Result<Tr
     params.set_print_progress(false);
     params.set_print_realtime(false);
     params.set_print_timestamps(false);
+    if let Some(prompt) = prompt {
+        params.set_initial_prompt(prompt);
+    }
 
     state
         .full(params, samples)
@@ -136,7 +146,12 @@ struct GroqResponse {
 const GROQ_MODEL: &str = "whisper-large-v3-turbo";
 
 /// Transcribes with Groq's Whisper API, using the user's own key.
-pub fn groq(key: &str, samples: &[f32], language: Option<&str>) -> Result<Transcript, String> {
+pub fn groq(
+    key: &str,
+    samples: &[f32],
+    language: Option<&str>,
+    prompt: Option<&str>,
+) -> Result<Transcript, String> {
     let wav = encode_wav_16k(samples)?;
     let part = reqwest::blocking::multipart::Part::bytes(wav)
         .file_name("review.wav")
@@ -149,6 +164,9 @@ pub fn groq(key: &str, samples: &[f32], language: Option<&str>) -> Result<Transc
         .text("timestamp_granularities[]", "word");
     if let Some(lang) = language {
         form = form.text("language", lang.to_string());
+    }
+    if let Some(prompt) = prompt {
+        form = form.text("prompt", prompt.to_string());
     }
     let response = reqwest::blocking::Client::new()
         .post("https://api.groq.com/openai/v1/audio/transcriptions")

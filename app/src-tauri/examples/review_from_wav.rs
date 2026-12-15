@@ -31,8 +31,13 @@ fn main() {
     let mono = vr_core::audio::to_mono(&samples, spec.channels as usize);
     let audio = vr_core::audio::resample(&mono, spec.sample_rate, vr_core::audio::WHISPER_RATE);
 
-    let (words, language) =
-        vibe_review_lib::transcribe_local(&model, &audio, None).expect("transcription");
+    let (words, language) = vibe_review_lib::transcribe_local(
+        &model,
+        &audio,
+        None,
+        std::env::var("VR_PROMPT").ok().as_deref(),
+    )
+    .expect("transcription");
 
     std::fs::create_dir_all(out.join("captures")).unwrap();
     let mut events = Vec::new();

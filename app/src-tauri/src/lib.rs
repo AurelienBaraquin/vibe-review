@@ -19,8 +19,9 @@ pub fn transcribe_local(
     model: &std::path::Path,
     audio: &[f32],
     language: Option<&str>,
+    prompt: Option<&str>,
 ) -> Result<(Vec<vr_core::Word>, Option<String>), String> {
-    transcribe::local(model, audio, language).map(|t| (t.words, t.language))
+    transcribe::local(model, audio, language, prompt).map(|t| (t.words, t.language))
 }
 
 /// Sends a line to the development log shown in the settings window.

@@ -68,7 +68,7 @@ IDs are referenced by the plan, commits and docs. Phase = target phase in the pl
 | TRX-02 | Optional cloud transcription with the user's own key (Groq first) | 1 |
 | TRX-03 | Word-level timestamps; markers inserted at the word boundary closest to each event | 1 |
 | TRX-04 | Edge cases: event during silence → before next word; bursts keep order; freeze & draw uses freeze time for the capture and stroke start time for each annotation | 1 / 2 |
-| TRX-05 | Project glossary passed to the recognizer as a hint | 2 |
+| TRX-05 | Project glossary passed to the recognizer as a hint (global list in phase 1, per project in phase 2) | 1 / 2 |
 | TRX-06 | Language auto-detection, overridable | 1 |
 | TRX-07 | No extra LLM cleanup pass: the raw transcript is sent; the skill tells the agent to ignore disfluencies | 1 |
 

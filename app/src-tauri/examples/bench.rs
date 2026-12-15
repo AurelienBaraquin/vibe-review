@@ -7,6 +7,8 @@ fn main() {
     let mut args = std::env::args().skip(1);
     let wav = PathBuf::from(args.next().expect("usage: bench <wav> <model>..."));
     let models: Vec<PathBuf> = args.map(PathBuf::from).collect();
+    // Optional vocabulary prompt, e.g. VR_PROMPT="Claude Code, Vibe Review."
+    let prompt = std::env::var("VR_PROMPT").ok();
 
     let mut reader = hound::WavReader::open(&wav).expect("wav");
     let spec = reader.spec();
@@ -24,7 +26,7 @@ fn main() {
 
     for model in models {
         let t = Instant::now();
-        let result = vibe_review_lib::transcribe_local(&model, &audio, None);
+        let result = vibe_review_lib::transcribe_local(&model, &audio, None, prompt.as_deref());
         let elapsed = t.elapsed().as_secs_f64();
         match result {
             Ok((words, lang)) => {

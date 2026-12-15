@@ -21,5 +21,8 @@ Transcription must be free, private and give **word timestamps** so captures lan
 
 All three give usable word timestamps. A review of 2 minutes takes ~50 s with `small` and ~4 min with large-v3-turbo on CPU: the wait matters more than a few word errors, which the agent understands anyway. To revisit with GPU support (CUDA/Vulkan) or real voice recordings.
 
+## Vocabulary prompt
+Proper nouns were badly spelled ("Cloud Code", "Vibre Vierre"). A "Words to recognise" setting is passed as Whisper's initial prompt (and Groq's `prompt`). On a French test with proper nouns, `small` went from "Cloud Code / Vibre Vierre" to "Claude Code / Vibe Review", at no speed cost. Words not in the list are still guessed.
+
 ## Consequences
 Users who want better quality pick a bigger model or the Groq engine. Non-AVX2 CPUs (pre-2013) are not supported by the default build.

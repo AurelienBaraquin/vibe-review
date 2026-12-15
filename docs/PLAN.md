@@ -26,7 +26,7 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P0.5 Spike: record the mic to a 16 kHz mono WAV with a shared session clock
 - [x] P0.6 Spike: whisper.cpp from Rust with word timestamps; benchmark French on CPU (small, medium, large-v3-turbo q5) and pick the default model (ADR 0004)
 - [ ] P0.7 Spike: transparent always-on-top window (for the pill and future drawing overlay), including over a fullscreen game — pill done and never takes focus; fullscreen-game check left
-- [ ] P0.8 CI: GitHub Actions building the Windows app and running tests on each push
+- [x] P0.8 CI: GitHub Actions building the Windows app and running tests on each push
 - [x] P0.9 ADRs for the decisions confirmed by the spikes (stack, model, capture library)
 - [ ] P0.10 **Documentation coherence checkpoint**
 

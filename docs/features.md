@@ -35,7 +35,7 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 | Cloud transcription (TRX-02) | Optional, faster, with your own Groq key (Settings → Engine). | 1 | 🚧 |
 | Captures in the right place (TRX-03/04) | Every capture and drawing is inserted at the exact word you were saying. | 1 | ✅ |
 | Language detection (TRX-06) | Talk in your language; it is detected automatically, or force it in the settings. | 1 | ✅ |
-| Project glossary (TRX-05) | Teach it your component and game names so they are transcribed correctly. | 2 | 📝 |
+| Project glossary (TRX-05) | Teach it your component and game names so they are transcribed correctly. Today: a global "Words to recognise" list in the settings (Claude Code, Codex, Cursor… by default). Per-project glossary in phase 2. | 1 / 2 | 🚧 |
 
 ## Sending it to the agent
 

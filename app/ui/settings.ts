@@ -10,6 +10,7 @@ interface Settings {
   model: string;
   groq_api_key: string | null;
   keep_audio: boolean;
+  vocabulary: string;
 }
 
 interface ModelInfo {
@@ -69,6 +70,7 @@ async function load() {
   $<HTMLInputElement>("groq_api_key").value = s.groq_api_key ?? "";
   $<HTMLSelectElement>("language").value = s.language ?? "";
   $<HTMLInputElement>("keep_audio").checked = s.keep_audio;
+  $<HTMLTextAreaElement>("vocabulary").value = s.vocabulary;
   showEngine();
 }
 
@@ -83,6 +85,7 @@ form.addEventListener("submit", async (e) => {
     groq_api_key: $<HTMLInputElement>("groq_api_key").value.trim() || null,
     language: $<HTMLSelectElement>("language").value || null,
     keep_audio: $<HTMLInputElement>("keep_audio").checked,
+    vocabulary: $<HTMLTextAreaElement>("vocabulary").value.trim(),
   };
   if (s.hotkey_record === s.hotkey_capture) {
     status.textContent = "The two hotkeys must be different.";

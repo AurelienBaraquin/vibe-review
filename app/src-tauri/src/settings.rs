@@ -31,7 +31,13 @@ pub struct Settings {
     pub groq_api_key: Option<String>,
     /// Keep `audio.wav` in the review folder (off by default: audio stays private).
     pub keep_audio: bool,
+    /// Names and terms Whisper should recognise (product, component, game names).
+    /// Passed as the initial prompt.
+    pub vocabulary: String,
 }
+
+pub const DEFAULT_VOCABULARY: &str =
+    "Claude Code, Codex, Cursor, Vibe Review, GitHub, frontend, backend, bug, commit.";
 
 impl Default for Settings {
     fn default() -> Self {
@@ -44,6 +50,7 @@ impl Default for Settings {
             model: crate::models::DEFAULT_MODEL.into(),
             groq_api_key: None,
             keep_audio: false,
+            vocabulary: DEFAULT_VOCABULARY.into(),
         }
     }
 }
