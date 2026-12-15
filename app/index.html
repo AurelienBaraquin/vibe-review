@@ -9,8 +9,60 @@
   <body>
     <main id="settings">
       <h1>Vibe Review</h1>
-      <p class="muted">Settings will live here.</p>
-      <section id="log"></section>
+      <p class="muted">Talk, screenshot, paste the command in your agent.</p>
+
+      <form id="form">
+        <fieldset>
+          <legend>Hotkeys</legend>
+          <label>Start / stop a review <input id="hotkey_record" class="hotkey" readonly /></label>
+          <label>Screenshot <input id="hotkey_capture" class="hotkey" readonly /></label>
+          <p class="hint">Click a field, then press the new combination.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Screenshots</legend>
+          <label>Capture
+            <select id="capture_mode">
+              <option value="active_window">Active window</option>
+              <option value="full_screen">Full screen</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Transcription</legend>
+          <label>Engine
+            <select id="engine">
+              <option value="local">On this computer (free, private)</option>
+              <option value="groq">Groq API (faster, your own key)</option>
+            </select>
+          </label>
+          <label class="local-only">Model <select id="model"></select></label>
+          <label class="groq-only">Groq API key <input id="groq_api_key" type="password" autocomplete="off" /></label>
+          <label>Language
+            <select id="language">
+              <option value="">Auto-detect</option>
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="de">Deutsch</option>
+              <option value="it">Italiano</option>
+              <option value="pt">Português</option>
+            </select>
+          </label>
+          <label class="check"><input id="keep_audio" type="checkbox" /> Keep the audio file in each review</label>
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit">Save</button>
+          <span id="status"></span>
+        </div>
+      </form>
+
+      <details>
+        <summary>Log</summary>
+        <section id="log"></section>
+      </details>
     </main>
     <script type="module" src="/ui/settings.ts"></script>
   </body>
