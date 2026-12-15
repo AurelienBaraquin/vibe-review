@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Vibe Review — Note</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+        overflow: hidden;
+        font-family: system-ui, "Segoe UI", sans-serif;
+      }
+      form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        height: 56px;
+        margin: 4px;
+        padding: 0 14px;
+        border-radius: 14px;
+        background: rgba(20, 20, 24, 0.95);
+        color: #f2f2f2;
+      }
+      input {
+        flex: 1;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: 15px;
+      }
+      span {
+        font-size: 12px;
+        opacity: 0.55;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="form">
+      <input id="text" autocomplete="off" spellcheck="true" placeholder="Type a note…" />
+      <span>Enter ↵ · Esc</span>
+    </form>
+    <script type="module" src="/ui/note.ts"></script>
+  </body>
+</html>

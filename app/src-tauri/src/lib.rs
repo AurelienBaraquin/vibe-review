@@ -4,6 +4,7 @@ mod audio;
 mod capture;
 mod clock;
 mod models;
+mod note;
 mod overlay;
 mod replay;
 mod session;
@@ -116,6 +117,10 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
         .hotkey_region
         .parse()
         .map_err(|e| format!("Bad region hotkey '{}': {e}", s.hotkey_region))?;
+    let note_key: Shortcut = s
+        .hotkey_note
+        .parse()
+        .map_err(|e| format!("Bad note hotkey '{}': {e}", s.hotkey_note))?;
     let replay_key: Shortcut = s
         .hotkey_replay
         .parse()
@@ -164,10 +169,16 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
         }
     })
     .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_replay))?;
+    gs.on_shortcut(note_key, |app, _, event| {
+        if event.state() == ShortcutState::Pressed {
+            note::open(app);
+        }
+    })
+    .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_note))?;
     log(
         app,
         format!(
-            "Hotkeys: {} start/stop, {} screenshot, {} {}, {} freeze & draw, {} region, {} replay",
+            "Hotkeys: {} start/stop, {} screenshot, {} {}, {} freeze & draw, {} region, {} replay, {} note",
             s.hotkey_record,
             s.hotkey_capture,
             s.hotkey_pause,
@@ -178,7 +189,8 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
             },
             s.hotkey_freeze,
             s.hotkey_region,
-            s.hotkey_replay
+            s.hotkey_replay,
+            s.hotkey_note
         ),
     );
     Ok(())
@@ -235,7 +247,9 @@ pub fn run() {
             overlay::save_freeze_png,
             overlay::finish_freeze,
             overlay::finish_region,
-            overlay::cancel_freeze
+            overlay::cancel_freeze,
+            note::save_note,
+            note::cancel_note
         ])
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -265,6 +279,14 @@ pub fn run() {
                     std::thread::sleep(std::time::Duration::from_secs(4));
                     replay::save(&app);
                     std::thread::sleep(std::time::Duration::from_secs(2));
+                    note::open(&app);
+                    std::thread::sleep(std::time::Duration::from_secs(2));
+                    let shown = app.get_webview_window("note").is_some();
+                    note::finish(
+                        &app,
+                        Some(format!("self-test note (window shown: {shown})")),
+                    );
+                    std::thread::sleep(std::time::Duration::from_secs(1));
                     session::toggle(&app);
                 });
             }

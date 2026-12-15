@@ -2,6 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Permissions of the app windows",
-  "windows": ["settings", "pill", "overlay"],
+  "windows": ["settings", "pill", "overlay", "note"],
   "permissions": ["core:default"]
 }

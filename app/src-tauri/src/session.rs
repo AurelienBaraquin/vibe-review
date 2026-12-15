@@ -55,6 +55,8 @@ pub struct State {
     pub(crate) freezing: std::sync::atomic::AtomicBool,
     /// Screenshots being taken: the pill ticker must not show the pill meanwhile.
     capturing: AtomicUsize,
+    /// Note being typed, stamped at the hotkey press.
+    pub(crate) note: Mutex<Option<crate::note::PendingNote>>,
 }
 
 /// What the pill shows.

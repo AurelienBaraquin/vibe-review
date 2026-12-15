@@ -32,6 +32,8 @@ pub struct Settings {
     pub hotkey_region: String,
     /// Save the last seconds as keyframes.
     pub hotkey_replay: String,
+    /// Type a note instead of talking.
+    pub hotkey_note: String,
     /// Keep a few seconds of screen samples in memory during a review.
     pub replay: bool,
     pub capture_mode: CaptureMode,
@@ -61,6 +63,7 @@ impl Default for Settings {
             hotkey_freeze: "Alt+Shift+D".into(),
             hotkey_region: "Alt+Shift+A".into(),
             hotkey_replay: "Alt+Shift+X".into(),
+            hotkey_note: "Alt+Shift+N".into(),
             replay: true,
             capture_mode: CaptureMode::ActiveWindow,
             language: None,

@@ -8,6 +8,7 @@ interface Settings {
   hotkey_freeze: string;
   hotkey_region: string;
   hotkey_replay: string;
+  hotkey_note: string;
   replay: boolean;
   push_to_talk: boolean;
   capture_mode: "active_window" | "full_screen";
@@ -74,6 +75,7 @@ async function load() {
   $<HTMLInputElement>("hotkey_freeze").value = s.hotkey_freeze;
   $<HTMLInputElement>("hotkey_region").value = s.hotkey_region;
   $<HTMLInputElement>("hotkey_replay").value = s.hotkey_replay;
+  $<HTMLInputElement>("hotkey_note").value = s.hotkey_note;
   $<HTMLInputElement>("replay").checked = s.replay;
   $<HTMLInputElement>("push_to_talk").checked = s.push_to_talk;
   $<HTMLSelectElement>("capture_mode").value = s.capture_mode;
@@ -95,6 +97,7 @@ form.addEventListener("submit", async (e) => {
     hotkey_freeze: $<HTMLInputElement>("hotkey_freeze").value,
     hotkey_region: $<HTMLInputElement>("hotkey_region").value,
     hotkey_replay: $<HTMLInputElement>("hotkey_replay").value,
+    hotkey_note: $<HTMLInputElement>("hotkey_note").value,
     replay: $<HTMLInputElement>("replay").checked,
     push_to_talk: $<HTMLInputElement>("push_to_talk").checked,
     capture_mode: $<HTMLSelectElement>("capture_mode").value as Settings["capture_mode"],
@@ -112,6 +115,7 @@ form.addEventListener("submit", async (e) => {
     s.hotkey_freeze,
     s.hotkey_region,
     s.hotkey_replay,
+    s.hotkey_note,
   ];
   if (new Set(keys).size !== keys.length) {
     status.textContent = "Each hotkey must be different.";
