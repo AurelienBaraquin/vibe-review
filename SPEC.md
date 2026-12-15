@@ -130,26 +130,43 @@ in level 1 I want a tree here [capture_02 #1] and a house there [capture_02 #2].
 When the character jumps against the left wall he gets stuck [replay_01].
 ```
 
-**`meta.json` sketch**
+**`meta.json`** (version 1; new fields are only ever added, optional ones are left out when empty)
 
 ```json
 {
   "version": 1,
   "id": "2026-12-15T14-32-08_a1b2",
+  "created": "2026-12-15 14:32",
   "duration_s": 134.2,
   "language": "fr",
-  "transcriber": "whisper.cpp large-v3-turbo-q5",
+  "transcriber": "whisper.cpp ggml-small-q5_1",
+  "project": "My game",
+  "edited": true,
   "events": [
     { "type": "capture", "id": "capture_01", "t": 3.42,
       "file": "captures/capture_01.png",
       "cursor": { "x": 812, "y": 455 },
-      "context": { "app": "chrome.exe", "title": "My Shop", "url": "http://localhost:5173/", "size": [1600, 900], "scale": 1.25 } },
+      "context": { "app": "Google Chrome", "title": "My Shop", "url": "http://localhost:5173/", "size": [1600, 900], "scale": 1.25 } },
+    { "type": "capture", "id": "capture_02", "t": 8.7, "kind": "freeze",
+      "file": "captures/capture_02.png", "raw_file": "captures/capture_02.raw.png",
+      "context": { "app": "Godot", "title": "level_1.tscn", "size": [2560, 1440], "scale": 1.5 } },
     { "type": "annotation", "capture": "capture_02", "n": 1, "t": 9.1,
-      "tool": "pen", "color": "#ff2d55", "bbox": [120, 300, 80, 90] }
+      "tool": "pen", "color": "#ff2d55", "bbox": [120, 300, 80, 90],
+      "path": [ { "x": 120, "y": 300 }, { "x": 200, "y": 390 } ] },
+    { "type": "annotation", "capture": "capture_02", "n": 2, "t": 11.4,
+      "tool": "text", "color": "#0a84ff", "bbox": [900, 310, 140, 38], "text": "house" },
+    { "type": "replay", "id": "replay_01", "t": 15.2, "interval_s": 1.4,
+      "frames": [ "replays/replay_01/frame_01.png", "replays/replay_01/frame_05.png" ] },
+    { "type": "note", "t": 20.0, "text": "use the SettingsPanel component" }
   ],
   "words": [ { "w": "When", "start": 0.40, "end": 0.55 } ]
 }
 ```
+
+- `kind`: `window` (default, left out), `screen`, `region` or `freeze` (frozen screen with drawings).
+- Coordinates (`cursor`, `bbox` = x, y, width, height, `path`) are pixels of the capture image.
+- `edited`: the user changed the text or removed captures in the preview.
+- `project`: active project, whose glossary helped the transcription.
 
 ## 7. Transport protocol (EXP-02..05)
 

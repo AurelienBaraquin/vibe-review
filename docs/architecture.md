@@ -1,6 +1,6 @@
 # Architecture
 
-How Vibe Review is built, one layer at a time. Status: layers 1–4 and the local part of 5–6 exist (Windows); the rest is the planned design.
+How Vibe Review is built, one layer at a time. Status: layers 1–4 (phases 1 and 2: voice, screenshots, freeze & draw, replay, notes, preview) and the local part of 5–6 exist on Windows; the rest is the planned design.
 
 ## The big picture
 
@@ -23,8 +23,9 @@ The rule behind this split: **everything that needs a screen, a mic or a keyboar
 
 | Layer | Where |
 |---|---|
-| Shell & UI | `app/src-tauri/src/lib.rs` (tray, windows, commands), `app/ui/` (settings, pill) |
-| Capture | `session.rs` (state, clock), `audio.rs` (mic), `capture.rs` (screenshots, cursor ring) |
+| Shell & UI | `app/src-tauri/src/lib.rs` (tray, project menu, hotkeys, commands), `mouse.rs` (side buttons hook), `app/ui/` (settings, pill, overlay, note, preview pages) |
+| Capture | `session.rs` (state), `clock.rs` (session clock with pause), `audio.rs` (mic), `capture.rs` (screenshots, cursor ring, frozen screen), `browser.rs` (page address), `overlay.rs` (freeze & draw, region), `replay.rs` (frame ring buffer), `note.rs` (typed notes) |
+| Review | `preview.rs` (optional preview before sending), `selftest.rs` (dev self-test) |
 | Transcription | `transcribe.rs` (whisper.cpp, Groq), `models.rs` (download) |
 | Bundle | `crates/vr-core` (`align`, `bundle`, `audio` resampling) — pure, unit tested |
 | Skill | `skill/vibe-review/` |
@@ -37,10 +38,12 @@ Why Tauri: small binaries, one codebase for Windows, macOS and Linux, native acc
 
 ## 2. Capture
 
-- **Clock**: one monotonic clock starts when the session starts. Every event (capture, stroke, note, replay) is stamped with seconds since start. This single clock is what makes alignment possible.
-- **Mic**: recorded continuously to a local WAV (16 kHz mono is enough for Whisper).
+- **Clock**: one monotonic clock starts when the session starts. Every event (capture, stroke, note, replay) is stamped with seconds since start. Paused time is left out, and the mic drops its samples while paused, so audio time and event time stay the same. This single clock is what makes alignment possible.
+- **Mic**: recorded continuously to a local WAV (16 kHz mono is enough for Whisper). Pause / push-to-talk stop the recording without ending the review.
+- **Hotkeys**: global keyboard shortcuts, plus the mouse side buttons through a low-level hook ([ADR 0006](decisions/0006-mouse-hook.md)).
 - **Screenshots**: active window or full screen. The cursor position is drawn as a marker and saved in metadata, with window title, app name, URL when it is a browser, size and display scale.
-- **Freeze & draw**: a borderless full-screen window shows the frozen capture; strokes are recorded with their own timestamps. One stroke = one numbered annotation.
+- **Page address**: for browsers, read from the address bar with UI Automation (short timeout, best effort).
+- **Freeze & draw**: the screen under the cursor is frozen in memory and shown in a borderless full-screen window ([ADR 0005](decisions/0005-freeze-overlay.md)); strokes are recorded with their own timestamps. One stroke = one numbered annotation. Blur is applied to both saved images. Region capture reuses the same window.
 - **Replay**: a small ring buffer of recent frames (low rate) is kept only while a session runs; the replay hotkey saves a few keyframes.
 
 ## 3. Transcription
@@ -50,11 +53,11 @@ After the session stops, the WAV goes through:
 - **whisper.cpp** locally by default, compiled into the app with `whisper-rs` (model downloaded on first run; default `small` q5_1, see [ADR 0004](decisions/0004-local-whisper.md));
 - or **Groq's Whisper API** with the user's own key, if configured.
 
-Both return words with start/end timestamps. A "words to recognise" list (later a per-project glossary) is passed as Whisper's initial prompt to spell proper nouns right. No LLM rewrites the text: the agent receives the raw transcript and the skill tells it to ignore hesitations.
+Both return words with start/end timestamps. A "words to recognise" list, plus the active project's glossary, is passed as Whisper's initial prompt to spell proper nouns right. No LLM rewrites the text: the agent receives the raw transcript and the skill tells it to ignore hesitations.
 
 ## 4. Bundle
 
-The **aligner** merges the word list and the event list on the shared clock and inserts markers (`[capture_01]`, `[capture_02 #1]`…) at the closest word boundary, with the edge-case rules from SPEC TRX-04. Then the bundle writer produces `review.md`, `meta.json` and the image files (format in SPEC §6).
+The **aligner** merges the word list and the event list on the shared clock and inserts markers (`[capture_01]`, `[capture_02 #1]`…) at the closest word boundary, with the edge-case rules from SPEC TRX-04. Then the bundle writer produces `review.md`, `meta.json` and the image files (format in SPEC §6). With the preview setting, a window shows the transcript and the captures first: the user fixes words or removes captures, and `review.md` is written again from the edited text.
 
 This layer is pure logic: easy to unit test, independent from the OS.
 

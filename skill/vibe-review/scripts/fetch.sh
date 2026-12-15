@@ -46,5 +46,6 @@ fi
 
 echo "Vibe Review copied to $dest"
 echo "Images: $dest/captures/"
+[ -d "$dest/replays" ] && echo "Replays: $dest/replays/"
 echo "----------------------------------------------------------------"
 cat "$dest/review.md"

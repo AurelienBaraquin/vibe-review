@@ -51,7 +51,7 @@ In WSL, `~` is your Linux home: run the command from WSL too if you use Claude C
 3. Talk while you use it. **`Alt+Shift+S`** takes a screenshot (active window, with your cursor circled in red).
    **`Alt+Shift+D`** freezes the screen so you can draw on it while you keep talking (`Enter` when done, `Esc` to cancel). **`Alt+Shift+A`** captures a rectangle you drag. **`Alt+Shift+X`** saves the last seconds as a few frames (motion bugs). **`Alt+Shift+N`** types a note instead of saying it.
    **`Alt+Shift+P`** pauses / resumes (or, with push-to-talk on, hold it to talk).
-4. **`Alt+Shift+V`** again: stop. Wait for "Ready" (transcription runs on your computer).
+4. **`Alt+Shift+V`** again: stop. Wait for "Ready" (transcription runs on your computer). With "Preview before sending" on, a window opens first: fix a word, remove a capture, then click "Copy the command".
 5. Paste (`Ctrl+V`) into your agent: `/vibe-review C:\Users\…\reviews\<id>`. In WSL the skill converts the path itself.
 
 Reviews are stored in `%LOCALAPPDATA%\dev.vibereview.app\reviews\`. The audio is deleted after transcription unless you tick "Keep the audio file".
