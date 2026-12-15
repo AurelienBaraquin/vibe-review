@@ -37,6 +37,10 @@ pub fn boundary_for(words: &[Word], t: f64) -> usize {
     words.len()
 }
 
+fn is_punctuation(w: &str) -> bool {
+    !w.is_empty() && w.chars().all(|c| !c.is_alphanumeric())
+}
+
 /// Builds the transcript text with markers inserted.
 pub fn align(words: &[Word], markers: &[Marker]) -> String {
     let mut sorted: Vec<&Marker> = markers.iter().collect();
@@ -59,10 +63,19 @@ pub fn align(words: &[Word], markers: &[Marker]) -> String {
         if i > 0 && word.start - words[i - 1].end >= PARAGRAPH_PAUSE_S {
             out.push_str("\n\n");
         }
+        let w = word.w.trim();
+        if is_punctuation(w) && !out.is_empty() && !out.ends_with('\n') {
+            // Whisper may return punctuation as its own "word": glue it to the
+            // previous word and keep markers after it ("bleu, [capture_01]").
+            out.push_str(w);
+            for m in &at[i] {
+                push(m, &mut out);
+            }
+            continue;
+        }
         for m in &at[i] {
             push(m, &mut out);
         }
-        let w = word.w.trim();
         if !w.is_empty() {
             push(w, &mut out);
         }
@@ -149,6 +162,18 @@ mod tests {
     fn long_pause_starts_a_paragraph() {
         let words = [w("one", 0.0, 0.5), w("two", 4.0, 4.5)];
         assert_eq!(align(&words, &[m(3.0, "[c]")]), "one\n\n[c] two");
+    }
+
+    #[test]
+    fn punctuation_words_are_glued_and_markers_follow_them() {
+        let words = [
+            w(" bleu", 0.0, 0.5),
+            w(",", 0.5, 0.55),
+            w(" la", 1.0, 1.2),
+            w(".", 1.2, 1.25),
+        ];
+        let text = align(&words, &[m(0.7, "[c1]")]);
+        assert_eq!(text, "bleu, [c1] la.");
     }
 
     #[test]
