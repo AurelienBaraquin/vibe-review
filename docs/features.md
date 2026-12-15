@@ -33,7 +33,7 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 |---|---|---|---|
 | Local transcription (TRX-01) | Whisper runs on your computer. Free and private. | 1 | 📝 |
 | Cloud transcription (TRX-02) | Optional, faster, with your own Groq key. | 1 | 📝 |
-| Captures in the right place (TRX-03/04) | Every capture and drawing is inserted at the exact word you were saying. | 1 | 📝 |
+| Captures in the right place (TRX-03/04) | Every capture and drawing is inserted at the exact word you were saying. | 1 | 🚧 |
 | Language detection (TRX-06) | Talk in your language; it is detected automatically. | 1 | 📝 |
 | Project glossary (TRX-05) | Teach it your component and game names so they are transcribed correctly. | 2 | 📝 |
 
@@ -52,7 +52,7 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 
 | Feature | What it does | Phase | Status |
 |---|---|---|---|
-| `/vibe-review` skill (AGT-01/02) | Fetches the review and teaches the agent how to read it. | 1 | 📝 |
+| `/vibe-review` skill (AGT-01/02) | Fetches the review and teaches the agent how to read it. | 1 | 🚧 |
 | Follow-up checklist (AGT-03) | The agent lists each point with a status; your next review can confirm them. | 3 | 📝 |
 | Works without skills (AGT-04) | The pasted text is enough for agents that do not support skills. | 3 | 📝 |
 | One-command install (AGT-05) | Install the skill globally or in a repo (for cloud sessions). | 3 | 📝 |
