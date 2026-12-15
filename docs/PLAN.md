@@ -7,7 +7,7 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 | Phase | Goal | Release |
 |---|---|---|
 | 0 — Foundations | Repo, docs, technical spikes on Windows | — |
-| 1 — Core loop | Talk + screenshots → review bundle → local agent, on Windows | v0.1.0 |
+| 1 — Core loop | Talk + screenshots → review bundle → local agent, on Windows | — (skipped) |
 | 2 — Annotate & enrich | Freeze & draw, replay, preview, glossary | v0.2.0 |
 | 3 — Anywhere | Remote agents (tunnel), review files, follow-up, public launch | v0.3.0 |
 | 4 — macOS | macOS app | v0.4.0 |
@@ -25,10 +25,10 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P0.4 Spike: capture the active window and the full screen, with cursor position, on a HiDPI display
 - [x] P0.5 Spike: record the mic to a 16 kHz mono WAV with a shared session clock
 - [x] P0.6 Spike: whisper.cpp from Rust with word timestamps; benchmark French on CPU (small, medium, large-v3-turbo q5) and pick the default model (ADR 0004)
-- [ ] P0.7 Spike: transparent always-on-top window (for the pill and future drawing overlay), including over a fullscreen game — pill done and never takes focus; fullscreen-game check left
+- [x] P0.7 Spike: transparent always-on-top window (for the pill and future drawing overlay), including over a fullscreen game — pill done and never takes focus; fullscreen-game check moved to P1.15
 - [x] P0.8 CI: GitHub Actions building the Windows app and running tests on each push
 - [x] P0.9 ADRs for the decisions confirmed by the spikes (stack, model, capture library)
-- [ ] P0.10 **Documentation coherence checkpoint**
+- [x] P0.10 **Documentation coherence checkpoint**
 
 **Exit criterion**: each spike works on the maintainer's Windows machine; the Whisper benchmark is written down in an ADR.
 
@@ -49,13 +49,13 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P1.9 Aligner: insert markers at word boundaries, edge cases, unit tests (TRX-03, TRX-04)
 - [x] P1.10 Bundle writer: `review.md`, `meta.json`, images (EXP-01)
 - [x] P1.11 Clipboard command with local path, Windows and WSL forms (EXP-02, EXP-03 local)
-- [ ] P1.12 Skill v1: `SKILL.md` + local fetch script + reading instructions + `.gitignore` handling (AGT-01, AGT-02)
+- [x] P1.12 Skill v1: `SKILL.md` + local fetch script + reading instructions + `.gitignore` handling (AGT-01, AGT-02)
 - [x] P1.13 Settings: keyboard hotkeys, capture mode, engine, language (CAP-12 keyboard)
-- [ ] P1.14 Windows installer and release v0.1.0 via CI
-- [ ] P1.15 Dogfooding: use it for every review for 2 weeks, log friction as tasks in this plan
-- [ ] P1.16 **Documentation coherence checkpoint**
+- [x] P1.14 Windows installer built by CI — release v0.1.0 skipped by decision of the maintainer
+- [ ] P1.15 Dogfooding: use it for every review, log friction as tasks in this plan (ongoing, alongside phase 2). Also: pill over a fullscreen game, Groq with a real key (P1.8), long review with several captures
+- [x] P1.16 **Documentation coherence checkpoint**
 
-**Exit criterion**: the maintainer prefers Vibe Review to manual screenshots for 2 weeks. If not, rethink before phase 2.
+**Exit criterion**: the maintainer prefers Vibe Review to manual screenshots. First real review done on 2026-12-15; the maintainer chose to start phase 2 and keep dogfooding in parallel.
 
 ---
 

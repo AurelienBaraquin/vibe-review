@@ -2,7 +2,7 @@
 
 **Review what your coding agent built by talking, screenshotting and drawing — then hand it all back in one paste.**
 
-> 🚧 **Early development.** Nothing is usable yet. Follow the [plan](docs/PLAN.md) to see where we are.
+> 🚧 **Early development.** The core loop works on Windows (talk + screenshots → transcript with markers → local agent), built from source. Drawing, remote agents and other systems come next: see the [plan](docs/PLAN.md).
 
 You just asked Claude Code, Codex or Cursor to build a website, an app or a game. Now you want to review it. Today that means: switch window, take a screenshot, paste it, type three lines to explain which button is wrong, repeat ten times.
 
@@ -50,15 +50,16 @@ Full list, with status: [docs/features.md](docs/features.md).
 
 | | Status |
 |---|---|
-| Windows (app) | Planned — first target |
+| Windows (app) | Works, build from source |
 | macOS (app) | Planned |
 | Linux (app) | Planned |
-| Agent on same machine / WSL / devcontainer | Planned (phase 1) |
+| Agent on same machine / WSL | Works |
+| Agent in a devcontainer with the reviews folder mounted | Should work, untested |
 | Agent over SSH / in the cloud | Planned (phase 3) |
 
 ## Install
 
-Not available yet. The goal is one command for the app and one for the skill.
+No release yet: build from source in a few commands. See [docs/install.md](docs/install.md) for the app, the skill and how to use it. The goal is one command for the app and one for the skill.
 
 ## Documentation
 

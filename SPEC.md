@@ -161,7 +161,7 @@ The command copied to the clipboard is:
 
 where `<source>` is one of:
 
-- a **local path** (Windows path and its WSL equivalent are both given when relevant);
+- a **local path** (the Windows path; the skill converts it with `wslpath` when the agent runs in WSL);
 - `https://<tunnel-host>/<token>#k=<key>&h=<sha256>` — remote fetch;
 - a path to a `.vibereview` file.
 

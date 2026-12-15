@@ -4,6 +4,7 @@ Light, human documentation of Vibe Review. Start here.
 
 | Document | Read it to… |
 |---|---|
+| [install.md](install.md) | Build the app, install the skill, record your first review |
 | [architecture.md](architecture.md) | Understand the layers: app, capture, transcription, bundle, transport, skill |
 | [features.md](features.md) | See every feature, what it is for, how to use it, and its status |
 | [PLAN.md](PLAN.md) | See the phases, what is done and what comes next |

@@ -13,6 +13,7 @@ Vibe Review is a free, open-source desktop app that lets a developer review what
 | `SPEC.md` | What the product does. Requirement IDs (CAP-xx, ANN-xx, TRX-xx, EXP-xx, AGT-xx) |
 | `docs/architecture.md` | How it is built, layer by layer |
 | `docs/features.md` | Every feature in plain words, with status |
+| `docs/install.md` | Build the app, install the skill, use it |
 | `docs/PLAN.md` | Phases, tasks, exit criteria |
 | `docs/decisions/` | Short decision records (ADR), one file per decision |
 | `Cargo.toml` | Rust workspace (`crates/vr-core`, `app/src-tauri`); toolchain pinned to stable in `rust-toolchain.toml` |

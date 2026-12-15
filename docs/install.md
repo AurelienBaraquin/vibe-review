@@ -1,0 +1,66 @@
+# Install and use
+
+Vibe Review has two parts: the **app** on your computer (records the review) and the **skill** where your agent runs (reads it). There is no release yet: build the app from source.
+
+## 1. The app (Windows)
+
+### Prerequisites
+
+Install once:
+
+- [Rust](https://rustup.rs) and [Node.js 22+](https://nodejs.org)
+- [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the **Desktop development with C++** workload
+- [CMake](https://cmake.org/download/) and LLVM: `winget install Kitware.CMake LLVM.LLVM`
+- WebView2 (already on Windows 10/11)
+
+### Build and run
+
+Clone in a **short path** (the MSVC linker fails over 260 characters):
+
+```powershell
+git clone https://github.com/AurelienBaraquin/vibe-review C:\dev\vibe-review
+cd C:\dev\vibe-review
+npm --prefix app install
+scripts\win-dev.cmd npm --prefix app run tauri dev     # run it
+scripts\win-dev.cmd npm --prefix app run tauri build   # or build an installer (target\release\bundle\nsis)
+```
+
+`scripts\win-dev.cmd` loads the Visual Studio environment and LLVM, needed to compile whisper.cpp. The first build takes a few minutes.
+
+The app has no main window: it lives in the **tray** (next to the clock, maybe behind the `^` arrow). Right-click → **Settings…**.
+
+## 2. The skill (where the agent runs)
+
+The skill is the folder [`skill/vibe-review`](../skill/vibe-review). Its script is plain POSIX `sh`: Git Bash on Windows, WSL, Linux, macOS.
+
+**Claude Code**: copy the folder into your skills.
+
+```sh
+# Windows (Git Bash) or WSL / Linux / macOS
+mkdir -p ~/.claude/skills && cp -r skill/vibe-review ~/.claude/skills/
+```
+
+In WSL, `~` is your Linux home: run the command from WSL too if you use Claude Code there.
+
+**Other agents** (Codex, Cursor…): put the folder wherever your agent loads skills, or skip it. The pasted command `/vibe-review <path>` is a path to a folder with `review.md` and images; any agent can be asked to read it.
+
+## 3. Use it
+
+1. Open what you want to review (site, app, game).
+2. **`Alt+Shift+V`**: start. A small bar appears at the top of the screen.
+3. Talk while you use it. **`Alt+Shift+S`** takes a screenshot (active window, with your cursor circled in red).
+4. **`Alt+Shift+V`** again: stop. Wait for "Ready" (transcription runs on your computer).
+5. Paste (`Ctrl+V`) into your agent: `/vibe-review C:\Users\…\reviews\<id>`. In WSL the skill converts the path itself.
+
+Reviews are stored in `%LOCALAPPDATA%\dev.vibereview.app\reviews\`. The audio is deleted after transcription unless you tick "Keep the audio file".
+
+### Settings
+
+| Setting | What it changes |
+|---|---|
+| Hotkeys | Click the field, press the new combination |
+| Screenshots | Active window or full screen |
+| Engine | On this computer (free, private) or Groq (your own API key, faster) |
+| Model | Small (default, fast) · Medium · Large v3 turbo (best, ~5x slower on CPU). Downloaded on first use |
+| Language | Auto-detect or forced |
+| Words to recognise | Names Whisper should spell right: your project, components, tools |

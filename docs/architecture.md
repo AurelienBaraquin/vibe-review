@@ -1,6 +1,6 @@
 # Architecture
 
-How Vibe Review is built, one layer at a time. Status: planned design, refined as phases land.
+How Vibe Review is built, one layer at a time. Status: layers 1–4 and the local part of 5–6 exist (Windows); the rest is the planned design.
 
 ## The big picture
 
@@ -18,6 +18,16 @@ How Vibe Review is built, one layer at a time. Status: planned design, refined a
 ```
 
 The rule behind this split: **everything that needs a screen, a mic or a keyboard is on the tester's computer**. The only thing that crosses the gap is a finished bundle.
+
+## Code map
+
+| Layer | Where |
+|---|---|
+| Shell & UI | `app/src-tauri/src/lib.rs` (tray, windows, commands), `app/ui/` (settings, pill) |
+| Capture | `session.rs` (state, clock), `audio.rs` (mic), `capture.rs` (screenshots, cursor ring) |
+| Transcription | `transcribe.rs` (whisper.cpp, Groq), `models.rs` (download) |
+| Bundle | `crates/vr-core` (`align`, `bundle`, `audio` resampling) — pure, unit tested |
+| Skill | `skill/vibe-review/` |
 
 ## 1. Shell & UI
 
@@ -37,10 +47,10 @@ Why Tauri: small binaries, one codebase for Windows, macOS and Linux, native acc
 
 After the session stops, the WAV goes through:
 
-- **whisper.cpp** locally by default (model downloaded on first run, `large-v3-turbo` quantized as default candidate — to be confirmed by the phase 0 benchmark);
+- **whisper.cpp** locally by default, compiled into the app with `whisper-rs` (model downloaded on first run; default `small` q5_1, see [ADR 0004](decisions/0004-local-whisper.md));
 - or **Groq's Whisper API** with the user's own key, if configured.
 
-Both return words with start/end timestamps. An optional project glossary is passed as a prompt hint to improve technical vocabulary. No LLM rewrites the text: the agent receives the raw transcript and the skill tells it to ignore hesitations.
+Both return words with start/end timestamps. A "words to recognise" list (later a per-project glossary) is passed as Whisper's initial prompt to spell proper nouns right. No LLM rewrites the text: the agent receives the raw transcript and the skill tells it to ignore hesitations.
 
 ## 4. Bundle
 
@@ -54,7 +64,7 @@ The app decides how the agent will get the bundle:
 
 | Agent location | Transport |
 |---|---|
-| Same machine, WSL, devcontainer with mounted folder | Local path (Windows and WSL forms) |
+| Same machine, WSL, devcontainer with mounted folder | Local Windows path; the skill converts it with `wslpath` in WSL |
 | SSH, cloud, other machine | Ephemeral tunnel serving one encrypted file once |
 | Another person | `.vibereview` file sent by any means |
 
