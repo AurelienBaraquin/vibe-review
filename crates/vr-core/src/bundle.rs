@@ -157,6 +157,9 @@ pub struct Meta {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
     pub transcriber: String,
+    /// The user edited the review in the preview before sending it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub edited: bool,
     pub events: Vec<Event>,
     pub words: Vec<Word>,
 }
@@ -186,8 +189,8 @@ pub fn format_duration(seconds: f64) -> String {
     }
 }
 
-/// Renders `review.md`.
-pub fn render_review_md(meta: &Meta) -> String {
+/// The transcript with markers, as produced from the words (no header, no list).
+pub fn render_transcript(meta: &Meta) -> String {
     let markers: Vec<Marker> = meta
         .events
         .iter()
@@ -196,6 +199,16 @@ pub fn render_review_md(meta: &Meta) -> String {
             text: e.marker(),
         })
         .collect();
+    align(&meta.words, &markers)
+}
+
+/// Renders `review.md`.
+pub fn render_review_md(meta: &Meta) -> String {
+    render_review_md_with(meta, &render_transcript(meta))
+}
+
+/// Renders `review.md` around a given transcript (e.g. edited in the preview).
+pub fn render_review_md_with(meta: &Meta, transcript: &str) -> String {
     let count = |f: fn(&Event) -> bool| meta.events.iter().filter(|e| f(e)).count();
     let captures = count(|e| matches!(e, Event::Capture { .. }));
     let annotations = count(|e| matches!(e, Event::Annotation { .. }));
@@ -221,11 +234,11 @@ pub fn render_review_md(meta: &Meta) -> String {
         summary.join(", ")
     );
 
-    let transcript = align(&meta.words, &markers);
+    let transcript = transcript.trim();
     if transcript.is_empty() {
         md.push_str("_(nothing was said)_\n");
     } else {
-        md.push_str(&transcript);
+        md.push_str(transcript);
         md.push('\n');
     }
 
@@ -309,6 +322,76 @@ pub fn render_review_md(meta: &Meta) -> String {
     md
 }
 
+impl Event {
+    /// Id this event belongs to: a capture (also for its annotations) or a replay.
+    pub fn item_id(&self) -> Option<&str> {
+        match self {
+            Event::Capture { id, .. } | Event::Replay { id, .. } => Some(id),
+            Event::Annotation { capture, .. } => Some(capture),
+            Event::Note { .. } => None,
+        }
+    }
+
+    /// Files of this event, relative to the bundle.
+    pub fn files(&self) -> Vec<&str> {
+        match self {
+            Event::Capture { file, raw_file, .. } => std::iter::once(file.as_str())
+                .chain(raw_file.as_deref())
+                .collect(),
+            Event::Replay { frames, .. } => frames.iter().map(String::as_str).collect(),
+            _ => Vec::new(),
+        }
+    }
+}
+
+/// Removes the markers of captures/replays (by id) from a transcript
+/// (`[capture_02]`, `[capture_02 #1]`), with the space before them (SPEC EXP-06).
+/// The rest of the user's text is kept as is.
+pub fn remove_markers(text: &str, ids: &[&str]) -> String {
+    let mut text = text.to_string();
+    for id in ids {
+        let open = format!("[{id}");
+        let mut out = String::with_capacity(text.len());
+        let mut rest = text.as_str();
+        while let Some(pos) = rest.find(&open) {
+            let after = &rest[pos + open.len()..];
+            let close = after.find(']');
+            let is_marker = close.is_some_and(|c| {
+                let inner = &after[..c];
+                inner.is_empty()
+                    || (inner.len() > 2
+                        && inner.starts_with(" #")
+                        && inner[2..].chars().all(|ch| ch.is_ascii_digit()))
+            });
+            if let (true, Some(c)) = (is_marker, close) {
+                let before = &rest[..pos];
+                out.push_str(before.strip_suffix(' ').unwrap_or(before));
+                rest = &after[c + 1..];
+            } else {
+                out.push_str(&rest[..pos + open.len()]);
+                rest = after;
+            }
+        }
+        out.push_str(rest);
+        text = out;
+    }
+    text.trim_start().to_string()
+}
+
+/// Drops captures/replays (and their annotations) from the events; returns the
+/// files that belonged to them.
+pub fn remove_events(meta: &mut Meta, ids: &[&str]) -> Vec<String> {
+    let mut files = Vec::new();
+    meta.events.retain(|e| {
+        let gone = e.item_id().is_some_and(|id| ids.contains(&id));
+        if gone {
+            files.extend(e.files().into_iter().map(str::to_string));
+        }
+        !gone
+    });
+    files
+}
+
 /// Writes `review.md` and `meta.json` into `dir` (created if needed).
 pub fn write_bundle(dir: &Path, meta: &Meta) -> io::Result<()> {
     fs::create_dir_all(dir)?;
@@ -352,6 +435,7 @@ mod tests {
             duration_s: 134.2,
             language: Some("en".into()),
             transcriber: "test".into(),
+            edited: false,
             events: vec![Event::Capture {
                 id: capture_id(1),
                 t: 1.0,
@@ -487,6 +571,35 @@ This button [capture_01] is broken.
                 ..
             }
         ));
+    }
+
+    #[test]
+    fn preview_removal_keeps_the_rest_and_regenerates_the_list() {
+        let mut meta = freeze_meta();
+        let edited = render_transcript(&meta).replace("broken", "totally broken");
+        let ids = ["capture_01", "replay_01"];
+        let files = remove_events(&mut meta, &ids);
+        assert_eq!(files.len(), 4, "{files:?}"); // png + raw + 2 frames
+        let text = remove_markers(&edited, &ids);
+        assert_eq!(
+            text,
+            "[note: check the footer colour] This button is totally broken."
+        );
+        let md = render_review_md_with(&meta, &text);
+        assert!(
+            md.starts_with("# Vibe Review — 2026-12-15 14:32 (2 min 14 s, 0 captures, 1 note)"),
+            "{md}"
+        );
+        assert!(!md.contains("## Captures"), "{md}");
+    }
+
+    #[test]
+    fn marker_removal_ignores_lookalikes() {
+        let text = "see [capture_1x] and [capture_01 #a] and [capture_01 #] [capture_01 #2].";
+        assert_eq!(
+            remove_markers(text, &["capture_01"]),
+            "see [capture_1x] and [capture_01 #a] and [capture_01 #]."
+        );
     }
 
     #[test]

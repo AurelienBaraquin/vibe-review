@@ -45,6 +45,8 @@ pub struct Settings {
     pub groq_api_key: Option<String>,
     /// Keep `audio.wav` in the review folder (off by default: audio stays private).
     pub keep_audio: bool,
+    /// Show the review before copying the command (edit text, remove captures).
+    pub preview: bool,
     /// Names and terms Whisper should recognise (product, component, game names).
     /// Passed as the initial prompt.
     pub vocabulary: String,
@@ -71,6 +73,7 @@ impl Default for Settings {
             model: crate::models::DEFAULT_MODEL.into(),
             groq_api_key: None,
             keep_audio: false,
+            preview: false,
             vocabulary: DEFAULT_VOCABULARY.into(),
         }
     }

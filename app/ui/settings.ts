@@ -17,6 +17,7 @@ interface Settings {
   model: string;
   groq_api_key: string | null;
   keep_audio: boolean;
+  preview: boolean;
   vocabulary: string;
 }
 
@@ -84,6 +85,7 @@ async function load() {
   $<HTMLInputElement>("groq_api_key").value = s.groq_api_key ?? "";
   $<HTMLSelectElement>("language").value = s.language ?? "";
   $<HTMLInputElement>("keep_audio").checked = s.keep_audio;
+  $<HTMLInputElement>("preview").checked = s.preview;
   $<HTMLTextAreaElement>("vocabulary").value = s.vocabulary;
   showEngine();
 }
@@ -106,6 +108,7 @@ form.addEventListener("submit", async (e) => {
     groq_api_key: $<HTMLInputElement>("groq_api_key").value.trim() || null,
     language: $<HTMLSelectElement>("language").value || null,
     keep_audio: $<HTMLInputElement>("keep_audio").checked,
+    preview: $<HTMLInputElement>("preview").checked,
     vocabulary: $<HTMLTextAreaElement>("vocabulary").value.trim(),
   };
   const keys = [

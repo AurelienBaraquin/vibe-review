@@ -66,3 +66,6 @@ Reviews are stored in `%LOCALAPPDATA%\dev.vibereview.app\reviews\`. The audio is
 | Model | Small (default, fast) · Medium · Large v3 turbo (best, ~5x slower on CPU). Downloaded on first use |
 | Language | Auto-detect or forced |
 | Words to recognise | Names Whisper should spell right: your project, components, tools |
+| Preview before sending | Check and edit the transcript, remove captures, then copy the command |
+| Replay | Keep the last seconds of screen in memory for the replay hotkey (on by default) |
+| Push-to-talk | Record only while the pause key is held |

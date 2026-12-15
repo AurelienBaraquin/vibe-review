@@ -6,7 +6,9 @@ mod clock;
 mod models;
 mod note;
 mod overlay;
+mod preview;
 mod replay;
+mod selftest;
 mod session;
 mod settings;
 mod transcribe;
@@ -249,7 +251,11 @@ pub fn run() {
             overlay::finish_region,
             overlay::cancel_freeze,
             note::save_note,
-            note::cancel_note
+            note::cancel_note,
+            preview::preview_load,
+            preview::preview_image,
+            preview::preview_send,
+            preview::preview_discard
         ])
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -265,38 +271,18 @@ pub fn run() {
             }
             log(handle, "Vibe Review started");
             if overlay::selftest_enabled() {
-                // Dev only: start a review, freeze & draw by script, stop.
-                let app = handle.clone();
-                std::thread::spawn(move || {
-                    std::thread::sleep(std::time::Duration::from_secs(2));
-                    session::toggle(&app);
-                    std::thread::sleep(std::time::Duration::from_secs(1));
-                    session::take_capture(&app);
-                    std::thread::sleep(std::time::Duration::from_secs(1));
-                    overlay::start(&app, overlay::FreezeMode::Draw);
-                    std::thread::sleep(std::time::Duration::from_secs(5));
-                    overlay::start(&app, overlay::FreezeMode::Region);
-                    std::thread::sleep(std::time::Duration::from_secs(4));
-                    replay::save(&app);
-                    std::thread::sleep(std::time::Duration::from_secs(2));
-                    note::open(&app);
-                    std::thread::sleep(std::time::Duration::from_secs(2));
-                    let shown = app.get_webview_window("note").is_some();
-                    note::finish(
-                        &app,
-                        Some(format!("self-test note (window shown: {shown})")),
-                    );
-                    std::thread::sleep(std::time::Duration::from_secs(1));
-                    session::toggle(&app);
-                });
+                selftest::run(handle.clone());
             }
             Ok(())
         })
         .on_window_event(|window, event| {
-            // Closing a window only hides it: the app lives in the tray.
+            // Closing the settings only hides them: the app lives in the tray.
+            // Other windows (preview, overlay, note) really close.
             if let WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let _ = window.hide();
+                if window.label() == "settings" {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
             }
         })
         .build(tauri::generate_context!())

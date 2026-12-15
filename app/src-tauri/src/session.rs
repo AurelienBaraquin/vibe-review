@@ -57,6 +57,8 @@ pub struct State {
     capturing: AtomicUsize,
     /// Note being typed, stamped at the hotkey press.
     pub(crate) note: Mutex<Option<crate::note::PendingNote>>,
+    /// Review shown in the preview window, waiting for "Send".
+    pub(crate) preview: Mutex<Option<PathBuf>>,
 }
 
 /// What the pill shows.
@@ -145,7 +147,7 @@ pub fn toggle(app: &AppHandle) {
                 let result = finish(&app, active);
                 *app.state::<State>().processing.lock().unwrap() = false;
                 match result {
-                    Ok(command) => {
+                    Ok(Some(command)) => {
                         log(&app, format!("Review ready: {command}"));
                         pill(
                             &app,
@@ -153,10 +155,11 @@ pub fn toggle(app: &AppHandle) {
                                 message: "Review ready — paste it in your agent".into(),
                             },
                         );
-                        std::thread::sleep(Duration::from_secs(4));
-                        if app.state::<State>().active.lock().unwrap().is_none() {
-                            pill(&app, PillState::Hidden);
-                        }
+                        hide_pill_later(&app);
+                    }
+                    Ok(None) => {
+                        // Preview window open: the command is copied on "Send".
+                        pill(&app, PillState::Hidden);
                     }
                     Err(e) => {
                         log(&app, format!("Review failed: {e}"));
@@ -166,6 +169,26 @@ pub fn toggle(app: &AppHandle) {
             });
         }
     }
+}
+
+/// Hides the pill after a few seconds, unless a new review started.
+pub fn hide_pill_later(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(4));
+        if app.state::<State>().active.lock().unwrap().is_none() {
+            pill(&app, PillState::Hidden);
+        }
+    });
+}
+
+/// Copies `/vibe-review <dir>` to the clipboard and returns it.
+pub fn copy_command(app: &AppHandle, dir: &std::path::Path) -> Result<String, String> {
+    let command = format!("/vibe-review {}", dir.display());
+    app.clipboard()
+        .write_text(command.clone())
+        .map_err(|e| format!("Clipboard: {e}"))?;
+    Ok(command)
 }
 
 fn start(app: &AppHandle) -> Result<(), String> {
@@ -357,7 +380,8 @@ pub fn take_capture(app: &AppHandle) {
 }
 
 /// Stops recording, transcribes, writes the bundle and copies the command.
-fn finish(app: &AppHandle, active: Active) -> Result<String, String> {
+/// Returns `None` when the preview window takes over (setting).
+fn finish(app: &AppHandle, active: Active) -> Result<Option<String>, String> {
     let duration = active.clock.elapsed();
     let recording = active.recorder.stop()?;
     // Let in-flight captures land.
@@ -384,6 +408,7 @@ fn finish(app: &AppHandle, active: Active) -> Result<String, String> {
         duration_s: duration,
         language: transcript.language,
         transcriber: transcript.engine,
+        edited: false,
         events,
         words: transcript.words,
     };
@@ -392,9 +417,9 @@ fn finish(app: &AppHandle, active: Active) -> Result<String, String> {
         let _ = std::fs::remove_file(&recording.path);
     }
 
-    let command = format!("/vibe-review {}", active.dir.display());
-    app.clipboard()
-        .write_text(command.clone())
-        .map_err(|e| format!("Clipboard: {e}"))?;
-    Ok(command)
+    if settings.preview {
+        crate::preview::open(app, active.dir);
+        return Ok(None);
+    }
+    copy_command(app, &active.dir).map(Some)
 }

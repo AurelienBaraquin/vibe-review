@@ -72,7 +72,7 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P2.7 Replay of the last ~5 s as keyframes (CAP-08)
 - [x] P2.8 Pause / resume and push-to-talk (CAP-03, CAP-04)
 - [x] P2.9 Text note hotkey (CAP-11)
-- [ ] P2.10 Preview before sending (EXP-06)
+- [x] P2.10 Preview before sending (EXP-06)
 - [ ] P2.11 Project glossary for transcription (TRX-05)
 - [ ] P2.12 Mouse side buttons as hotkeys (CAP-12)
 - [ ] P2.15 Browser URL in capture context, via UI Automation (CAP-09)

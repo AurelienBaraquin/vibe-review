@@ -76,6 +76,7 @@ fn main() {
             "whisper.cpp {}",
             model.file_name().unwrap().to_string_lossy()
         ),
+        edited: false,
         events,
         words,
     };

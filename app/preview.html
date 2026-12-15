@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Vibe Review — Preview</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+    <style>
+      body {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        padding: 14px 20px 0;
+      }
+      .layout {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 16px;
+        padding: 12px 20px;
+      }
+      textarea {
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        font: 14px/1.55 system-ui, "Segoe UI", sans-serif;
+        resize: none;
+      }
+      #items {
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      figure {
+        margin: 0;
+        border-radius: 8px;
+        border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+        overflow: hidden;
+      }
+      figure.removed {
+        opacity: 0.35;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        cursor: zoom-in;
+      }
+      figcaption {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+      figcaption button {
+        padding: 3px 10px;
+        font-size: 12px;
+        background: transparent;
+        color: inherit;
+        border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+      }
+      footer {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 0 20px 16px;
+      }
+      footer .secondary {
+        background: transparent;
+        color: inherit;
+        border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+      }
+      #zoom {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: zoom-out;
+      }
+      #zoom[hidden] {
+        display: none;
+      }
+      #zoom img {
+        max-width: 96vw;
+        max-height: 96vh;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Check your review</h1>
+      <p class="muted">Fix a word if needed, keep the markers like <code>[capture_01]</code> where they are, remove what should not be sent.</p>
+    </header>
+    <div class="layout">
+      <textarea id="transcript" spellcheck="true"></textarea>
+      <div id="items"></div>
+    </div>
+    <footer>
+      <button id="send">Copy the command for my agent</button>
+      <button id="discard" class="secondary">Discard this review</button>
+      <span id="status"></span>
+    </footer>
+    <div id="zoom" hidden><img alt="" /></div>
+    <script type="module" src="/ui/preview.ts"></script>
+  </body>
+</html>
