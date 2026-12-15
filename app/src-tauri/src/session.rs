@@ -408,6 +408,7 @@ fn finish(app: &AppHandle, active: Active) -> Result<Option<String>, String> {
         duration_s: duration,
         language: transcript.language,
         transcriber: transcript.engine,
+        project: settings.active_project_name().map(str::to_string),
         edited: false,
         events,
         words: transcript.words,

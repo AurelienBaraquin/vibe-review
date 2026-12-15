@@ -157,6 +157,9 @@ pub struct Meta {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
     pub transcriber: String,
+    /// Project picked in the app (its glossary was used for transcription).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub project: Option<String>,
     /// The user edited the review in the preview before sending it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub edited: bool,
@@ -228,8 +231,13 @@ pub fn render_review_md_with(meta: &Meta, transcript: &str) -> String {
             summary.push(plural(n, word));
         }
     }
+    let project = meta
+        .project
+        .as_deref()
+        .map(|p| format!("{p} — "))
+        .unwrap_or_default();
     let mut md = format!(
-        "# Vibe Review — {} ({})\n\n",
+        "# Vibe Review — {project}{} ({})\n\n",
         meta.created,
         summary.join(", ")
     );
@@ -435,6 +443,7 @@ mod tests {
             duration_s: 134.2,
             language: Some("en".into()),
             transcriber: "test".into(),
+            project: None,
             edited: false,
             events: vec![Event::Capture {
                 id: capture_id(1),
@@ -591,6 +600,13 @@ This button [capture_01] is broken.
             "{md}"
         );
         assert!(!md.contains("## Captures"), "{md}");
+    }
+
+    #[test]
+    fn project_name_in_header() {
+        let mut meta = sample_meta();
+        meta.project = Some("Slasher".into());
+        assert!(render_review_md(&meta).starts_with("# Vibe Review — Slasher — 2026-12-15 14:32 ("));
     }
 
     #[test]

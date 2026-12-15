@@ -19,6 +19,8 @@ interface Settings {
   keep_audio: boolean;
   preview: boolean;
   vocabulary: string;
+  projects: { name: string; words: string }[];
+  active_project: string | null;
 }
 
 interface ModelInfo {
@@ -57,6 +59,29 @@ for (const input of document.querySelectorAll<HTMLInputElement>(".hotkey")) {
   });
 }
 
+/** "Name: words" lines <-> projects. */
+export function parseProjects(text: string): { name: string; words: string }[] {
+  return text
+    .split("\n")
+    .map((line) => {
+      const i = line.indexOf(":");
+      return i < 0
+        ? { name: line.trim(), words: "" }
+        : { name: line.slice(0, i).trim(), words: line.slice(i + 1).trim() };
+    })
+    .filter((p) => p.name !== "");
+}
+
+function fillProjects(active: string | null) {
+  const select = $<HTMLSelectElement>("active_project");
+  const names = parseProjects($<HTMLTextAreaElement>("projects").value).map((p) => p.name);
+  select.replaceChildren(new Option("None", ""), ...names.map((n) => new Option(n, n)));
+  select.value = active && names.includes(active) ? active : "";
+}
+$<HTMLTextAreaElement>("projects").addEventListener("input", () =>
+  fillProjects($<HTMLSelectElement>("active_project").value || null),
+);
+
 function showEngine() {
   const groq = $<HTMLSelectElement>("engine").value === "groq";
   document.querySelectorAll<HTMLElement>(".groq-only").forEach((el) => (el.hidden = !groq));
@@ -87,6 +112,8 @@ async function load() {
   $<HTMLInputElement>("keep_audio").checked = s.keep_audio;
   $<HTMLInputElement>("preview").checked = s.preview;
   $<HTMLTextAreaElement>("vocabulary").value = s.vocabulary;
+  $<HTMLTextAreaElement>("projects").value = s.projects.map((p) => `${p.name}: ${p.words}`).join("\n");
+  fillProjects(s.active_project);
   showEngine();
 }
 
@@ -110,6 +137,8 @@ form.addEventListener("submit", async (e) => {
     keep_audio: $<HTMLInputElement>("keep_audio").checked,
     preview: $<HTMLInputElement>("preview").checked,
     vocabulary: $<HTMLTextAreaElement>("vocabulary").value.trim(),
+    projects: parseProjects($<HTMLTextAreaElement>("projects").value),
+    active_project: $<HTMLSelectElement>("active_project").value || null,
   };
   const keys = [
     s.hotkey_record,
@@ -134,6 +163,9 @@ form.addEventListener("submit", async (e) => {
     status.className = "error";
   }
 });
+
+// Project picked from the tray menu.
+listen("vr://settings-changed", () => load());
 
 listen<string>("vr://log", (event) => {
   log.textContent = `${new Date().toLocaleTimeString()}  ${event.payload}\n` + log.textContent;

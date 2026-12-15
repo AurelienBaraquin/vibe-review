@@ -65,7 +65,8 @@ Reviews are stored in `%LOCALAPPDATA%\dev.vibereview.app\reviews\`. The audio is
 | Engine | On this computer (free, private) or Groq (your own API key, faster) |
 | Model | Small (default, fast) · Medium · Large v3 turbo (best, ~5x slower on CPU). Downloaded on first use |
 | Language | Auto-detect or forced |
-| Words to recognise | Names Whisper should spell right: your project, components, tools |
+| Words to recognise | Names Whisper should spell right: tools you always mention |
+| Projects | One glossary per project (`Name: words, words`); pick the active one here or in the tray menu |
 | Preview before sending | Check and edit the transcript, remove captures, then copy the command |
 | Replay | Keep the last seconds of screen in memory for the replay hotkey (on by default) |
 | Push-to-talk | Record only while the pause key is held |

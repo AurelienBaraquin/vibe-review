@@ -35,7 +35,8 @@ pub fn run(app: &AppHandle, rec: &Recording, settings: &Settings) -> Result<Tran
         });
     }
     let language = settings.language.as_deref();
-    let prompt = Some(settings.vocabulary.trim()).filter(|p| !p.is_empty());
+    let prompt = settings.prompt();
+    let prompt = prompt.as_deref();
     match settings.engine {
         Engine::Groq => {
             let key = settings

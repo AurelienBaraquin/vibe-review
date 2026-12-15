@@ -14,7 +14,7 @@ mod settings;
 mod transcribe;
 
 use tauri::{
-    menu::{Menu, MenuItem},
+    menu::{CheckMenuItem, Menu, MenuItem, Submenu},
     tray::TrayIconBuilder,
     AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
@@ -44,19 +44,82 @@ fn show_settings(app: &AppHandle) {
     }
 }
 
-fn build_tray(app: &AppHandle) -> tauri::Result<()> {
+fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let s = app
+        .state::<session::State>()
+        .settings
+        .lock()
+        .unwrap()
+        .clone();
+    let active = s.active_project_name().map(str::to_string);
+    let mut items = vec![CheckMenuItem::with_id(
+        app,
+        "project:none",
+        "No project",
+        true,
+        active.is_none(),
+        None::<&str>,
+    )?];
+    for (i, p) in s.projects.iter().enumerate() {
+        items.push(CheckMenuItem::with_id(
+            app,
+            format!("project:{i}"),
+            &p.name,
+            true,
+            active.as_deref() == Some(p.name.as_str()),
+            None::<&str>,
+        )?);
+    }
+    let refs: Vec<&dyn tauri::menu::IsMenuItem<tauri::Wry>> = items
+        .iter()
+        .map(|i| i as &dyn tauri::menu::IsMenuItem<tauri::Wry>)
+        .collect();
+    let project = Submenu::with_items(app, "Project", true, &refs)?;
     let settings = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Vibe Review", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&settings, &quit])?;
+    Menu::with_items(app, &[&project, &settings, &quit])
+}
 
+/// Rebuilds the tray menu (projects list or active project changed).
+fn refresh_tray(app: &AppHandle) {
+    if let (Some(tray), Ok(menu)) = (app.tray_by_id("main"), tray_menu(app)) {
+        let _ = tray.set_menu(Some(menu));
+    }
+}
+
+fn pick_project(app: &AppHandle, id: &str) {
+    let state = app.state::<session::State>();
+    let saved = {
+        let mut s = state.settings.lock().unwrap();
+        s.active_project = id
+            .parse::<usize>()
+            .ok()
+            .and_then(|i| s.projects.get(i))
+            .map(|p| p.name.clone());
+        log(
+            app,
+            format!("Project: {}", s.active_project.as_deref().unwrap_or("none")),
+        );
+        s.clone()
+    };
+    let _ = settings::save(app, &saved);
+    refresh_tray(app);
+    let _ = app.emit("vr://settings-changed", ());
+}
+
+fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id("main")
         .icon(app.default_window_icon().cloned().expect("app icon"))
         .tooltip("Vibe Review")
-        .menu(&menu)
+        .menu(&tray_menu(app)?)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "settings" => show_settings(app),
             "quit" => app.exit(0),
-            _ => {}
+            id => {
+                if let Some(project) = id.strip_prefix("project:") {
+                    pick_project(app, project);
+                }
+            }
         })
         .build(app)?;
     Ok(())
@@ -221,7 +284,9 @@ fn save_settings(app: AppHandle, new: settings::Settings) -> Result<(), String> 
         let _ = register_hotkeys(&app);
         return Err(e);
     }
-    settings::save(&app, &new)
+    settings::save(&app, &new)?;
+    refresh_tray(&app);
+    Ok(())
 }
 
 #[tauri::command]

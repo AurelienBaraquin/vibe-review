@@ -50,6 +50,42 @@ pub struct Settings {
     /// Names and terms Whisper should recognise (product, component, game names).
     /// Passed as the initial prompt.
     pub vocabulary: String,
+    /// Per-project glossaries (SPEC TRX-05); the active one is added to `vocabulary`.
+    pub projects: Vec<Project>,
+    /// Name of the active project, picked in the settings or the tray menu.
+    pub active_project: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Project {
+    pub name: String,
+    /// Words to recognise for this project, comma separated.
+    pub words: String,
+}
+
+impl Settings {
+    pub fn active_project(&self) -> Option<&Project> {
+        let name = self.active_project.as_deref()?;
+        self.projects.iter().find(|p| p.name == name)
+    }
+
+    pub fn active_project_name(&self) -> Option<&str> {
+        self.active_project().map(|p| p.name.as_str())
+    }
+
+    /// Initial prompt for Whisper: global words, then the active project's.
+    pub fn prompt(&self) -> Option<String> {
+        let parts: Vec<&str> = [
+            Some(self.vocabulary.trim()),
+            self.active_project().map(|p| p.words.trim()),
+        ]
+        .into_iter()
+        .flatten()
+        .map(|s| s.trim_end_matches(['.', ',']))
+        .filter(|s| !s.is_empty())
+        .collect();
+        (!parts.is_empty()).then(|| format!("{}.", parts.join(", ")))
+    }
 }
 
 pub const DEFAULT_VOCABULARY: &str =
@@ -75,6 +111,8 @@ impl Default for Settings {
             keep_audio: false,
             preview: false,
             vocabulary: DEFAULT_VOCABULARY.into(),
+            projects: Vec::new(),
+            active_project: None,
         }
     }
 }
@@ -100,4 +138,48 @@ pub fn save(app: &AppHandle, settings: &Settings) -> Result<(), String> {
     }
     let json = serde_json::to_string_pretty(settings).map_err(|e| e.to_string())?;
     std::fs::write(p, json).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn with_project() -> Settings {
+        Settings {
+            vocabulary: "Claude Code, Codex.".into(),
+            projects: vec![Project {
+                name: "Slasher".into(),
+                words: "Tauri, SettingsPanel, Gobelin".into(),
+            }],
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn prompt_adds_the_active_project_words() {
+        let mut s = with_project();
+        assert_eq!(s.prompt().as_deref(), Some("Claude Code, Codex."));
+        s.active_project = Some("Slasher".into());
+        assert_eq!(
+            s.prompt().as_deref(),
+            Some("Claude Code, Codex, Tauri, SettingsPanel, Gobelin.")
+        );
+        assert_eq!(s.active_project_name(), Some("Slasher"));
+    }
+
+    #[test]
+    fn unknown_or_empty_gives_nothing_extra() {
+        let mut s = with_project();
+        s.active_project = Some("Deleted project".into());
+        assert_eq!(s.active_project_name(), None);
+        s.vocabulary.clear();
+        assert_eq!(s.prompt(), None);
+    }
+
+    #[test]
+    fn old_settings_files_still_load() {
+        let s: Settings = serde_json::from_str(r#"{"hotkey_record":"Alt+Shift+V"}"#).unwrap();
+        assert!(s.projects.is_empty());
+        assert_eq!(s.hotkey_capture, "Alt+Shift+S");
+    }
 }

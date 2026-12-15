@@ -61,6 +61,11 @@
             <textarea id="vocabulary" rows="3" spellcheck="false"></textarea>
           </label>
           <p class="hint">Names of your project, components, tools… separated by commas. Helps Whisper spell them right.</p>
+          <label class="stack">Projects
+            <textarea id="projects" rows="3" spellcheck="false" placeholder="My game: Gobelin, SettingsPanel, Tauri"></textarea>
+          </label>
+          <p class="hint">One per line: <code>Name: words, words</code>. Pick the active project here or from the tray menu.</p>
+          <label>Active project <select id="active_project"></select></label>
           <label class="check"><input id="keep_audio" type="checkbox" /> Keep the audio file in each review</label>
           <label class="check"><input id="preview" type="checkbox" /> Preview before sending (fix words, remove captures)</label>
         </fieldset>
