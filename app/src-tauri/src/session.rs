@@ -38,6 +38,9 @@ pub struct Active {
     pub(crate) pending: Arc<AtomicUsize>,
     /// Number of captures so far (shared: a freeze may finish after stop).
     pub(crate) captures: Arc<AtomicUsize>,
+    pub(crate) replays: Arc<AtomicUsize>,
+    /// Recent screen samples for the replay hotkey (`None` when turned off).
+    pub(crate) replay_buffer: Option<crate::replay::Buffer>,
 }
 
 #[derive(Default)]
@@ -174,7 +177,11 @@ fn start(app: &AppHandle) -> Result<(), String> {
     std::fs::create_dir_all(dir.join("captures")).map_err(|e| e.to_string())?;
 
     let state = app.state::<State>();
-    let push_to_talk = state.settings.lock().unwrap().push_to_talk;
+    let (push_to_talk, replay_on) = {
+        let s = state.settings.lock().unwrap();
+        (s.push_to_talk, s.replay)
+    };
+    let replay_buffer = replay_on.then(crate::replay::Buffer::default);
     let recorder = Recorder::start(&dir.join("audio.wav"), state.level.clone())?;
     let mut clock = SessionClock::start(Instant::now());
     if push_to_talk {
@@ -191,7 +198,12 @@ fn start(app: &AppHandle) -> Result<(), String> {
         events: Arc::default(),
         pending: Arc::default(),
         captures: Arc::default(),
+        replays: Arc::default(),
+        replay_buffer: replay_buffer.clone(),
     });
+    if let Some(buffer) = replay_buffer {
+        crate::replay::run_sampler(app.clone(), started, buffer);
+    }
     log(app, format!("Recording review {id}"));
 
     // Pill ticker while recording.

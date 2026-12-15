@@ -5,6 +5,7 @@ mod capture;
 mod clock;
 mod models;
 mod overlay;
+mod replay;
 mod session;
 mod settings;
 mod transcribe;
@@ -115,6 +116,10 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
         .hotkey_region
         .parse()
         .map_err(|e| format!("Bad region hotkey '{}': {e}", s.hotkey_region))?;
+    let replay_key: Shortcut = s
+        .hotkey_replay
+        .parse()
+        .map_err(|e| format!("Bad replay hotkey '{}': {e}", s.hotkey_replay))?;
 
     let gs = app.global_shortcut();
     let _ = gs.unregister_all();
@@ -153,10 +158,16 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
         }
     })
     .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_region))?;
+    gs.on_shortcut(replay_key, |app, _, event| {
+        if event.state() == ShortcutState::Pressed {
+            replay::save(app);
+        }
+    })
+    .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_replay))?;
     log(
         app,
         format!(
-            "Hotkeys: {} start/stop, {} screenshot, {} {}, {} freeze & draw, {} region",
+            "Hotkeys: {} start/stop, {} screenshot, {} {}, {} freeze & draw, {} region, {} replay",
             s.hotkey_record,
             s.hotkey_capture,
             s.hotkey_pause,
@@ -166,7 +177,8 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
                 "pause"
             },
             s.hotkey_freeze,
-            s.hotkey_region
+            s.hotkey_region,
+            s.hotkey_replay
         ),
     );
     Ok(())
@@ -251,6 +263,8 @@ pub fn run() {
                     std::thread::sleep(std::time::Duration::from_secs(5));
                     overlay::start(&app, overlay::FreezeMode::Region);
                     std::thread::sleep(std::time::Duration::from_secs(4));
+                    replay::save(&app);
+                    std::thread::sleep(std::time::Duration::from_secs(2));
                     session::toggle(&app);
                 });
             }

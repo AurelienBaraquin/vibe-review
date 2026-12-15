@@ -30,6 +30,10 @@ pub struct Settings {
     pub hotkey_freeze: String,
     /// Freeze the screen and drag a rectangle to capture.
     pub hotkey_region: String,
+    /// Save the last seconds as keyframes.
+    pub hotkey_replay: String,
+    /// Keep a few seconds of screen samples in memory during a review.
+    pub replay: bool,
     pub capture_mode: CaptureMode,
     /// `None` = auto-detect. Otherwise an ISO code such as "fr" or "en".
     pub language: Option<String>,
@@ -56,6 +60,8 @@ impl Default for Settings {
             push_to_talk: false,
             hotkey_freeze: "Alt+Shift+D".into(),
             hotkey_region: "Alt+Shift+A".into(),
+            hotkey_replay: "Alt+Shift+X".into(),
+            replay: true,
             capture_mode: CaptureMode::ActiveWindow,
             language: None,
             engine: Engine::Local,

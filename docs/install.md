@@ -49,7 +49,7 @@ In WSL, `~` is your Linux home: run the command from WSL too if you use Claude C
 1. Open what you want to review (site, app, game).
 2. **`Alt+Shift+V`**: start. A small bar appears at the top of the screen.
 3. Talk while you use it. **`Alt+Shift+S`** takes a screenshot (active window, with your cursor circled in red).
-   **`Alt+Shift+D`** freezes the screen so you can draw on it while you keep talking (`Enter` when done, `Esc` to cancel). **`Alt+Shift+A`** captures a rectangle you drag.
+   **`Alt+Shift+D`** freezes the screen so you can draw on it while you keep talking (`Enter` when done, `Esc` to cancel). **`Alt+Shift+A`** captures a rectangle you drag. **`Alt+Shift+X`** saves the last seconds as a few frames (motion bugs).
    **`Alt+Shift+P`** pauses / resumes (or, with push-to-talk on, hold it to talk).
 4. **`Alt+Shift+V`** again: stop. Wait for "Ready" (transcription runs on your computer).
 5. Paste (`Ctrl+V`) into your agent: `/vibe-review C:\Users\…\reviews\<id>`. In WSL the skill converts the path itself.
