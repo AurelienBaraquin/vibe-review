@@ -7,7 +7,7 @@
 use std::{
     path::{Path, PathBuf},
     sync::{
-        atomic::{AtomicU32, Ordering},
+        atomic::{AtomicBool, AtomicU32, Ordering},
         mpsc, Arc,
     },
     thread::JoinHandle,
@@ -43,6 +43,7 @@ pub struct Recorder {
     writer_thread: JoinHandle<Result<(), String>>,
     path: PathBuf,
     sample_rate: u32,
+    paused: Arc<AtomicBool>,
 }
 
 impl Recorder {
@@ -66,9 +67,17 @@ impl Recorder {
         let mut writer =
             hound::WavWriter::create(path, spec).map_err(|e| format!("WAV file: {e}"))?;
 
+        let paused = Arc::new(AtomicBool::new(false));
         let (block_tx, block_rx) = mpsc::channel::<Vec<f32>>();
+        let writer_paused = paused.clone();
         let writer_thread = std::thread::spawn(move || {
             for block in block_rx {
+                // While paused, audio is dropped so the WAV timeline matches the
+                // session clock (which excludes paused time).
+                if writer_paused.load(Ordering::Relaxed) {
+                    level.set(0.0);
+                    continue;
+                }
                 level.set(rms(&block));
                 for s in block {
                     writer.write_sample(s).map_err(|e| e.to_string())?;
@@ -114,7 +123,12 @@ impl Recorder {
             writer_thread,
             path: path.to_path_buf(),
             sample_rate,
+            paused,
         })
+    }
+
+    pub fn set_paused(&self, paused: bool) {
+        self.paused.store(paused, Ordering::Relaxed);
     }
 
     /// Stops recording and finalizes the WAV file.

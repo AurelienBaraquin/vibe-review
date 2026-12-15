@@ -70,7 +70,7 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [ ] P2.5 Blur tool (ANN-05)
 - [ ] P2.6 Region capture (CAP-07)
 - [ ] P2.7 Replay of the last ~5 s as keyframes (CAP-08)
-- [ ] P2.8 Pause / resume and push-to-talk (CAP-03, CAP-04)
+- [x] P2.8 Pause / resume and push-to-talk (CAP-03, CAP-04)
 - [ ] P2.9 Text note hotkey (CAP-11)
 - [ ] P2.10 Preview before sending (EXP-06)
 - [ ] P2.11 Project glossary for transcription (TRX-05)

@@ -1,7 +1,14 @@
 import { listen } from "@tauri-apps/api/event";
 
 type PillState =
-  | { state: "recording"; elapsed: number; captures: number; level: number }
+  | {
+      state: "recording";
+      elapsed: number;
+      captures: number;
+      level: number;
+      paused: boolean;
+      push_to_talk: boolean;
+    }
   | { state: "captured"; captures: number }
   | { state: "processing"; message: string }
   | { state: "ready"; message: string }
@@ -44,7 +51,10 @@ listen<PillState>("vr://pill", ({ payload: p }) => {
   pill.dataset.state = p.state;
   switch (p.state) {
     case "recording":
-      label.textContent = `${time(p.elapsed)} · ${shots(p.captures)}`;
+      pill.classList.toggle("paused", p.paused);
+      label.textContent = p.paused
+        ? `${p.push_to_talk ? "Hold to talk" : "Paused"} · ${time(p.elapsed)} · ${shots(p.captures)}`
+        : `${time(p.elapsed)} · ${shots(p.captures)}`;
       level.style.transform = `scaleX(${Math.min(1, p.level * 8).toFixed(2)})`;
       break;
     case "captured":

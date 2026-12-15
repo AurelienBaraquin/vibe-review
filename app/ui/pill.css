@@ -66,6 +66,10 @@ body {
 #pill:not([data-state="recording"]):not([data-state="captured"]) .meter {
   display: none;
 }
+#pill.paused .dot {
+  background: #ff9f0a;
+  animation: none;
+}
 #pill.flash {
   animation: flash 0.35s ease-out;
 }

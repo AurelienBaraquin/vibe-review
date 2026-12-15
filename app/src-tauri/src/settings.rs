@@ -22,6 +22,10 @@ pub enum Engine {
 pub struct Settings {
     pub hotkey_record: String,
     pub hotkey_capture: String,
+    /// Pause/resume; in push-to-talk mode, hold it to talk.
+    pub hotkey_pause: String,
+    /// The session starts paused and records only while `hotkey_pause` is held.
+    pub push_to_talk: bool,
     pub capture_mode: CaptureMode,
     /// `None` = auto-detect. Otherwise an ISO code such as "fr" or "en".
     pub language: Option<String>,
@@ -44,6 +48,8 @@ impl Default for Settings {
         Self {
             hotkey_record: "Alt+Shift+V".into(),
             hotkey_capture: "Alt+Shift+S".into(),
+            hotkey_pause: "Alt+Shift+P".into(),
+            push_to_talk: false,
             capture_mode: CaptureMode::ActiveWindow,
             language: None,
             engine: Engine::Local,

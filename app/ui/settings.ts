@@ -4,6 +4,8 @@ import { listen } from "@tauri-apps/api/event";
 interface Settings {
   hotkey_record: string;
   hotkey_capture: string;
+  hotkey_pause: string;
+  push_to_talk: boolean;
   capture_mode: "active_window" | "full_screen";
   language: string | null;
   engine: "local" | "groq";
@@ -64,6 +66,8 @@ async function load() {
   );
   $<HTMLInputElement>("hotkey_record").value = s.hotkey_record;
   $<HTMLInputElement>("hotkey_capture").value = s.hotkey_capture;
+  $<HTMLInputElement>("hotkey_pause").value = s.hotkey_pause;
+  $<HTMLInputElement>("push_to_talk").checked = s.push_to_talk;
   $<HTMLSelectElement>("capture_mode").value = s.capture_mode;
   $<HTMLSelectElement>("engine").value = s.engine;
   model.value = s.model;
@@ -79,6 +83,8 @@ form.addEventListener("submit", async (e) => {
   const s: Settings = {
     hotkey_record: $<HTMLInputElement>("hotkey_record").value,
     hotkey_capture: $<HTMLInputElement>("hotkey_capture").value,
+    hotkey_pause: $<HTMLInputElement>("hotkey_pause").value,
+    push_to_talk: $<HTMLInputElement>("push_to_talk").checked,
     capture_mode: $<HTMLSelectElement>("capture_mode").value as Settings["capture_mode"],
     engine: $<HTMLSelectElement>("engine").value as Settings["engine"],
     model: $<HTMLSelectElement>("model").value,
@@ -87,8 +93,9 @@ form.addEventListener("submit", async (e) => {
     keep_audio: $<HTMLInputElement>("keep_audio").checked,
     vocabulary: $<HTMLTextAreaElement>("vocabulary").value.trim(),
   };
-  if (s.hotkey_record === s.hotkey_capture) {
-    status.textContent = "The two hotkeys must be different.";
+  const keys = [s.hotkey_record, s.hotkey_capture, s.hotkey_pause];
+  if (new Set(keys).size !== keys.length) {
+    status.textContent = "Each hotkey must be different.";
     status.className = "error";
     return;
   }

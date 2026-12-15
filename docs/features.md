@@ -8,8 +8,8 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 |---|---|---|---|
 | Review session (CAP-01) | One hotkey (default `Alt+Shift+V`) to start, the same to stop. Talk freely while you use your app. | 1 | ✅ |
 | Floating pill (CAP-02) | A tiny bar shows you are recording, your voice level, the number of captures and the time. | 1 | ✅ |
-| Pause / resume (CAP-03) | Stop recording for a moment without ending the review. | 2 | 📝 |
-| Push-to-talk (CAP-04) | Record only while a key is held, if you prefer. | 2 | 📝 |
+| Pause / resume (CAP-03) | `Alt+Shift+P` stops recording for a moment without ending the review. Paused time is cut from the audio and the timeline. | 2 | ✅ |
+| Push-to-talk (CAP-04) | Setting: the review starts paused and records only while you hold the pause key. | 2 | ✅ |
 | Text note (CAP-11) | Type a remark instead of saying it (noisy place, mic off). | 2 | 📝 |
 
 ## Showing what you mean

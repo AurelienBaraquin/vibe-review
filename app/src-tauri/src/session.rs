@@ -19,7 +19,9 @@ use vr_core::bundle::{capture_id, write_bundle, CaptureKind, Event, Meta, BUNDLE
 
 use crate::{
     audio::{Level, Recorder},
-    capture, log,
+    capture,
+    clock::SessionClock,
+    log,
     settings::Settings,
     transcribe,
 };
@@ -28,7 +30,7 @@ pub struct Active {
     id: String,
     dir: PathBuf,
     created: String,
-    started: Instant,
+    clock: SessionClock,
     recorder: Recorder,
     /// Filled by capture threads, which may finish after the session stopped.
     events: Arc<Mutex<Vec<Event>>>,
@@ -52,6 +54,8 @@ pub enum PillState {
         elapsed: f64,
         captures: usize,
         level: f32,
+        paused: bool,
+        push_to_talk: bool,
     },
     Captured {
         captures: usize,
@@ -156,13 +160,19 @@ fn start(app: &AppHandle) -> Result<(), String> {
     std::fs::create_dir_all(dir.join("captures")).map_err(|e| e.to_string())?;
 
     let state = app.state::<State>();
-    let started = Instant::now();
+    let push_to_talk = state.settings.lock().unwrap().push_to_talk;
     let recorder = Recorder::start(&dir.join("audio.wav"), state.level.clone())?;
+    let mut clock = SessionClock::start(Instant::now());
+    if push_to_talk {
+        clock.pause();
+        recorder.set_paused(true);
+    }
+    let started = clock.started();
     *state.active.lock().unwrap() = Some(Active {
         id: id.clone(),
         dir,
         created: now.format("%Y-%m-%d %H:%M").to_string(),
-        started,
+        clock,
         recorder,
         events: Arc::default(),
         pending: Arc::default(),
@@ -179,9 +189,9 @@ fn start(app: &AppHandle) -> Result<(), String> {
             .lock()
             .unwrap()
             .as_ref()
-            .filter(|a| a.started == started)
-            .map(|a| (a.started.elapsed().as_secs_f64(), a.captures));
-        let Some((elapsed, captures)) = snapshot else {
+            .filter(|a| a.clock.started() == started)
+            .map(|a| (a.clock.elapsed(), a.captures, a.clock.is_paused()));
+        let Some((elapsed, captures, paused)) = snapshot else {
             break;
         };
         pill(
@@ -190,11 +200,50 @@ fn start(app: &AppHandle) -> Result<(), String> {
                 elapsed,
                 captures,
                 level: state.level.get(),
+                paused,
+                push_to_talk,
             },
         );
         std::thread::sleep(Duration::from_millis(100));
     });
     Ok(())
+}
+
+/// Pause hotkey (toggle mode).
+pub fn toggle_pause(app: &AppHandle) {
+    let paused = app
+        .state::<State>()
+        .active
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|a| a.clock.is_paused());
+    if let Some(paused) = paused {
+        set_paused(app, !paused);
+    }
+}
+
+/// Pauses or resumes the review in progress (no-op without one).
+pub fn set_paused(app: &AppHandle, paused: bool) {
+    let state = app.state::<State>();
+    let mut guard = state.active.lock().unwrap();
+    let Some(active) = guard.as_mut() else {
+        return;
+    };
+    let changed = if paused {
+        active.clock.pause()
+    } else {
+        active.clock.resume()
+    };
+    if changed {
+        active.recorder.set_paused(paused);
+        let t = active.clock.elapsed();
+        drop(guard);
+        log(
+            app,
+            format!("{} at {t:.2}s", if paused { "Paused" } else { "Resumed" }),
+        );
+    }
 }
 
 /// Screenshot hotkey.
@@ -211,7 +260,7 @@ pub fn take_capture(app: &AppHandle) {
         active.pending.fetch_add(1, Ordering::SeqCst);
         (
             active.captures,
-            active.started.elapsed().as_secs_f64(),
+            active.clock.elapsed(),
             active.dir.clone(),
             active.events.clone(),
             active.pending.clone(),
@@ -269,7 +318,7 @@ pub fn take_capture(app: &AppHandle) {
 
 /// Stops recording, transcribes, writes the bundle and copies the command.
 fn finish(app: &AppHandle, active: Active) -> Result<String, String> {
-    let duration = active.started.elapsed().as_secs_f64();
+    let duration = active.clock.elapsed();
     let recording = active.recorder.stop()?;
     // Let in-flight captures land.
     let deadline = Instant::now() + Duration::from_secs(5);

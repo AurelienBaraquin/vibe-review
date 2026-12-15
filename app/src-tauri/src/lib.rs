@@ -2,6 +2,7 @@
 
 mod audio;
 mod capture;
+mod clock;
 mod models;
 mod session;
 mod settings;
@@ -101,6 +102,10 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
         .hotkey_capture
         .parse()
         .map_err(|e| format!("Bad capture hotkey '{}': {e}", s.hotkey_capture))?;
+    let pause: Shortcut = s
+        .hotkey_pause
+        .parse()
+        .map_err(|e| format!("Bad pause hotkey '{}': {e}", s.hotkey_pause))?;
 
     let gs = app.global_shortcut();
     let _ = gs.unregister_all();
@@ -116,11 +121,29 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
         }
     })
     .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_capture))?;
+    let push_to_talk = s.push_to_talk;
+    gs.on_shortcut(pause, move |app, _, event| {
+        match (push_to_talk, event.state()) {
+            // Push-to-talk: held = talking, released = paused.
+            (true, ShortcutState::Pressed) => session::set_paused(app, false),
+            (true, ShortcutState::Released) => session::set_paused(app, true),
+            (false, ShortcutState::Pressed) => session::toggle_pause(app),
+            (false, ShortcutState::Released) => {}
+        }
+    })
+    .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_pause))?;
     log(
         app,
         format!(
-            "Hotkeys: {} start/stop, {} screenshot",
-            s.hotkey_record, s.hotkey_capture
+            "Hotkeys: {} start/stop, {} screenshot, {} {}",
+            s.hotkey_record,
+            s.hotkey_capture,
+            s.hotkey_pause,
+            if push_to_talk {
+                "hold to talk"
+            } else {
+                "pause"
+            }
         ),
     );
     Ok(())
