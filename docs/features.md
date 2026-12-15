@@ -18,7 +18,7 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 |---|---|---|---|
 | Screenshot (CAP-05) | One hotkey (default `Alt+Shift+S`) takes a screenshot of the active window (or the whole screen, setting). | 1 | ✅ |
 | Cursor marker (CAP-06) | Your mouse position is drawn on the screenshot so the agent knows what "this button" is. | 1 | ✅ |
-| Capture context (CAP-09) | Each screenshot remembers the app, window title, size and scale (browser URL: phase 2). | 1 | ✅ |
+| Capture context (CAP-09) | Each screenshot remembers the app, window title, size and scale, and the page address when it is a browser (Chrome, Edge, Brave, Firefox, Opera; read from the address bar, best effort). | 1 / 2 | ✅ |
 | Feedback (CAP-10) | A short sound and flash confirm each capture. | 1 | ✅ |
 | Region capture (CAP-07) | `Alt+Shift+A`, then drag a rectangle to capture just one part. | 2 | ✅ |
 | Replay (CAP-08) | `Alt+Shift+X` saves the last ~6 seconds as 5 keyframes, for bugs that only show in motion. The screen is sampled twice a second in memory only (can be turned off in the settings). | 2 | ✅ |

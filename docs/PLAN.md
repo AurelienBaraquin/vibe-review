@@ -75,7 +75,7 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P2.10 Preview before sending (EXP-06)
 - [x] P2.11 Project glossary for transcription (TRX-05)
 - [x] P2.12 Mouse side buttons as hotkeys (CAP-12)
-- [ ] P2.15 Browser URL in capture context, via UI Automation (CAP-09)
+- [x] P2.15 Browser URL in capture context, via UI Automation (CAP-09)
 - [ ] P2.13 Release v0.2.0
 - [ ] P2.14 **Documentation coherence checkpoint**
 

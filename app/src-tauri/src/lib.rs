@@ -1,6 +1,7 @@
 //! Vibe Review desktop app: tray icon, global hotkeys, floating pill and the review pipeline.
 
 mod audio;
+mod browser;
 mod capture;
 mod clock;
 mod models;

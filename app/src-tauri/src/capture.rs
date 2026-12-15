@@ -73,7 +73,10 @@ pub fn freeze_screen() -> Result<Frozen, String> {
             .as_ref()
             .and_then(|w| w.title().ok())
             .filter(|s| !s.is_empty()),
-        url: None,
+        url: crate::browser::url(
+            focused.as_ref().and_then(|w| w.app_name().ok()).as_deref(),
+            focused.as_ref().and_then(|w| w.id().ok()),
+        ),
         size: [image.width(), image.height()],
         scale: m.scale_factor().unwrap_or(1.0) as f64,
     };
@@ -110,7 +113,7 @@ pub fn capture(mode: CaptureMode, out: &Path) -> Result<Captured, String> {
         let context = CaptureContext {
             app: w.app_name().ok().filter(|s| !s.is_empty()),
             title: w.title().ok().filter(|s| !s.is_empty()),
-            url: None,
+            url: crate::browser::url(w.app_name().ok().as_deref(), w.id().ok()),
             size: [0, 0],
             scale: scale as f64,
         };
