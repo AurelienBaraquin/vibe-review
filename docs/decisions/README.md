@@ -25,3 +25,4 @@ What it makes easy, what it costs, what we gave up.
 | [0004](0004-local-whisper.md) | whisper.cpp in-process, default model `small` | accepted |
 | [0005](0005-freeze-overlay.md) | Freeze & draw: in-memory freeze, canvas overlay, one clock | accepted |
 | [0006](0006-mouse-hook.md) | Mouse side buttons through a low-level mouse hook | accepted |
+| [0007](0007-gpu-transcription.md) | GPU transcription stays opt-in for now | accepted |

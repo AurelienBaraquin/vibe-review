@@ -76,7 +76,7 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P2.11 Project glossary for transcription (TRX-05)
 - [x] P2.12 Mouse side buttons as hotkeys (CAP-12)
 - [x] P2.15 Browser URL in capture context, via UI Automation (CAP-09)
-- [ ] P2.16 GPU transcription spike (CUDA / Vulkan builds), decision in ADR 0007
+- [x] P2.16 GPU transcription spike (CUDA / Vulkan builds), decision in ADR 0007: opt-in features, Vulkan in CI next
 - [x] P2.17 Skill v2: annotations, replays, notes, regions, project (AGT-02)
 - [ ] P2.13 Release v0.2.0 — only when the maintainer asks
 - [ ] P2.14 **Documentation coherence checkpoint**
