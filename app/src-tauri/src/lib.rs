@@ -4,6 +4,7 @@ mod audio;
 mod capture;
 mod clock;
 mod models;
+mod mouse;
 mod note;
 mod overlay;
 mod preview;
@@ -191,6 +192,7 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
         .parse()
         .map_err(|e| format!("Bad replay hotkey '{}': {e}", s.hotkey_replay))?;
 
+    mouse::configure(app, s.mouse_x1, s.mouse_x2);
     let gs = app.global_shortcut();
     let _ = gs.unregister_all();
     gs.on_shortcut(record, |app, _, event| {

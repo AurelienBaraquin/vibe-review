@@ -61,6 +61,7 @@ Reviews are stored in `%LOCALAPPDATA%\dev.vibereview.app\reviews\`. The audio is
 | Setting | What it changes |
 |---|---|
 | Hotkeys | Click the field, press the new combination |
+| Mouse buttons | Give the back / forward side buttons an action (e.g. hold to talk) |
 | Screenshots | Active window or full screen |
 | Engine | On this computer (free, private) or Groq (your own API key, faster) |
 | Model | Small (default, fast) · Medium · Large v3 turbo (best, ~5x slower on CPU). Downloaded on first use |

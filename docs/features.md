@@ -25,7 +25,7 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 | Freeze & draw (ANN-01..03) | Freezes the screen so you can circle, point and write on it while you keep talking. Each stroke gets a number and its own moment in the transcript. `Alt+Shift+D` to freeze, draw (pen, arrow, rectangle, text), `Enter` or the hotkey again when done, `Esc` to cancel. | 2 | ✅ |
 | Coordinates (ANN-04) | The exact position of each drawing (box and path, in image pixels) is given to the agent — handy to place objects in a 2D game. | 2 | ✅ |
 | Blur (ANN-05) | Hide private information before sending (blur tool in freeze & draw; also applied to the original image). | 2 | ✅ |
-| Custom hotkeys (CAP-12) | Change every shortcut in the settings (tray icon → Settings). Mouse side buttons come in phase 2. | 1 / 2 | 🚧 |
+| Custom hotkeys (CAP-12) | Change every shortcut in the settings (tray icon → Settings), and give the mouse side buttons (back / forward) an action, e.g. hold to talk. An assigned button no longer does "back" in the browser. | 1 / 2 | ✅ |
 
 ## Turning voice into text
 

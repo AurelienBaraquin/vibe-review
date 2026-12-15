@@ -9,6 +9,8 @@ interface Settings {
   hotkey_region: string;
   hotkey_replay: string;
   hotkey_note: string;
+  mouse_x1: string;
+  mouse_x2: string;
   replay: boolean;
   push_to_talk: boolean;
   capture_mode: "active_window" | "full_screen";
@@ -102,6 +104,8 @@ async function load() {
   $<HTMLInputElement>("hotkey_region").value = s.hotkey_region;
   $<HTMLInputElement>("hotkey_replay").value = s.hotkey_replay;
   $<HTMLInputElement>("hotkey_note").value = s.hotkey_note;
+  $<HTMLSelectElement>("mouse_x1").value = s.mouse_x1;
+  $<HTMLSelectElement>("mouse_x2").value = s.mouse_x2;
   $<HTMLInputElement>("replay").checked = s.replay;
   $<HTMLInputElement>("push_to_talk").checked = s.push_to_talk;
   $<HTMLSelectElement>("capture_mode").value = s.capture_mode;
@@ -127,6 +131,8 @@ form.addEventListener("submit", async (e) => {
     hotkey_region: $<HTMLInputElement>("hotkey_region").value,
     hotkey_replay: $<HTMLInputElement>("hotkey_replay").value,
     hotkey_note: $<HTMLInputElement>("hotkey_note").value,
+    mouse_x1: $<HTMLSelectElement>("mouse_x1").value,
+    mouse_x2: $<HTMLSelectElement>("mouse_x2").value,
     replay: $<HTMLInputElement>("replay").checked,
     push_to_talk: $<HTMLInputElement>("push_to_talk").checked,
     capture_mode: $<HTMLSelectElement>("capture_mode").value as Settings["capture_mode"],

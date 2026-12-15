@@ -34,6 +34,9 @@ pub struct Settings {
     pub hotkey_replay: String,
     /// Type a note instead of talking.
     pub hotkey_note: String,
+    /// Mouse side buttons ("back" and "forward").
+    pub mouse_x1: crate::mouse::MouseAction,
+    pub mouse_x2: crate::mouse::MouseAction,
     /// Keep a few seconds of screen samples in memory during a review.
     pub replay: bool,
     pub capture_mode: CaptureMode,
@@ -102,6 +105,8 @@ impl Default for Settings {
             hotkey_region: "Alt+Shift+A".into(),
             hotkey_replay: "Alt+Shift+X".into(),
             hotkey_note: "Alt+Shift+N".into(),
+            mouse_x1: Default::default(),
+            mouse_x2: Default::default(),
             replay: true,
             capture_mode: CaptureMode::ActiveWindow,
             language: None,
