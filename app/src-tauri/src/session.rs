@@ -28,22 +28,30 @@ use crate::{
 
 pub struct Active {
     id: String,
-    dir: PathBuf,
+    pub(crate) dir: PathBuf,
     created: String,
-    clock: SessionClock,
+    pub(crate) clock: SessionClock,
     recorder: Recorder,
     /// Filled by capture threads, which may finish after the session stopped.
-    events: Arc<Mutex<Vec<Event>>>,
-    pending: Arc<AtomicUsize>,
-    captures: usize,
+    pub(crate) events: Arc<Mutex<Vec<Event>>>,
+    /// Captures still being written; `finish` waits for them.
+    pub(crate) pending: Arc<AtomicUsize>,
+    /// Number of captures so far (shared: a freeze may finish after stop).
+    pub(crate) captures: Arc<AtomicUsize>,
 }
 
 #[derive(Default)]
 pub struct State {
-    active: Mutex<Option<Active>>,
+    pub(crate) active: Mutex<Option<Active>>,
     processing: Mutex<bool>,
     pub level: Level,
     pub settings: Mutex<Settings>,
+    /// The frozen screen being drawn on, if any (freeze & draw / region).
+    pub(crate) freeze: Mutex<Option<crate::overlay::Freeze>>,
+    /// True from the freeze hotkey until the overlay closes: keeps the pill hidden.
+    pub(crate) freezing: std::sync::atomic::AtomicBool,
+    /// Screenshots being taken: the pill ticker must not show the pill meanwhile.
+    capturing: AtomicUsize,
 }
 
 /// What the pill shows.
@@ -78,25 +86,29 @@ pub fn pill(app: &AppHandle, state: PillState) {
 }
 
 /// Shows or hides the pill **without ever taking focus** from the app under review.
+/// On Windows this is synchronous (Win32), so a capture right after a hide never
+/// contains the pill.
 pub fn set_pill_visible(app: &AppHandle, visible: bool) {
     let Some(w) = app.get_webview_window("pill") else {
         return;
     };
-    if w.is_visible().unwrap_or(false) == visible {
-        return;
-    }
-    if !visible {
-        let _ = w.hide();
-        return;
-    }
     #[cfg(windows)]
     if let Ok(hwnd) = w.hwnd() {
-        use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_SHOWNOACTIVATE};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            IsWindowVisible, ShowWindow, SW_HIDE, SW_SHOWNOACTIVATE,
+        };
+        let hwnd = hwnd.0 as _;
         // SAFETY: valid window handle owned by this process.
-        unsafe { ShowWindow(hwnd.0 as _, SW_SHOWNOACTIVATE) };
+        unsafe {
+            if (IsWindowVisible(hwnd) != 0) != visible {
+                ShowWindow(hwnd, if visible { SW_SHOWNOACTIVATE } else { SW_HIDE });
+            }
+        }
         return;
     }
-    let _ = w.show();
+    if w.is_visible().unwrap_or(false) != visible {
+        let _ = if visible { w.show() } else { w.hide() };
+    }
 }
 
 fn reviews_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -120,6 +132,8 @@ pub fn toggle(app: &AppHandle) {
             }
         }
         Some(active) => {
+            // A freeze in progress is completed with what was drawn so far.
+            crate::overlay::request_done(app);
             *state.processing.lock().unwrap() = true;
             let app = app.clone();
             std::thread::spawn(move || {
@@ -176,7 +190,7 @@ fn start(app: &AppHandle) -> Result<(), String> {
         recorder,
         events: Arc::default(),
         pending: Arc::default(),
-        captures: 0,
+        captures: Arc::default(),
     });
     log(app, format!("Recording review {id}"));
 
@@ -190,10 +204,21 @@ fn start(app: &AppHandle) -> Result<(), String> {
             .unwrap()
             .as_ref()
             .filter(|a| a.clock.started() == started)
-            .map(|a| (a.clock.elapsed(), a.captures, a.clock.is_paused()));
+            .map(|a| {
+                (
+                    a.clock.elapsed(),
+                    a.captures.load(Ordering::SeqCst),
+                    a.clock.is_paused(),
+                )
+            });
         let Some((elapsed, captures, paused)) = snapshot else {
             break;
         };
+        if state.freezing.load(Ordering::SeqCst) || state.capturing.load(Ordering::SeqCst) > 0 {
+            // The pill stays hidden over the frozen screen and during screenshots.
+            std::thread::sleep(Duration::from_millis(100));
+            continue;
+        }
         pill(
             &app,
             PillState::Recording {
@@ -256,10 +281,13 @@ pub fn take_capture(app: &AppHandle) {
             log(app, "Screenshot ignored: no review in progress");
             return;
         };
-        active.captures += 1;
+        if state.freezing.load(Ordering::SeqCst) {
+            log(app, "Screenshot ignored: the screen is frozen");
+            return;
+        }
         active.pending.fetch_add(1, Ordering::SeqCst);
         (
-            active.captures,
+            active.captures.fetch_add(1, Ordering::SeqCst) + 1,
             active.clock.elapsed(),
             active.dir.clone(),
             active.events.clone(),
@@ -269,20 +297,18 @@ pub fn take_capture(app: &AppHandle) {
     let id = capture_id(n);
     let file = format!("captures/{id}.png");
     let path = dir.join(&file);
-    pill(app, PillState::Captured { captures: n });
 
     let app = app.clone();
     std::thread::spawn(move || {
-        // Keep the pill out of full-screen captures.
-        let hide_pill = mode == capture::CaptureMode::FullScreen;
-        if hide_pill {
-            set_pill_visible(&app, false);
-            std::thread::sleep(Duration::from_millis(60));
-        }
+        // Keep the pill out of the image (the active-window mode may fall back
+        // to the whole screen), then flash it as feedback.
+        let state = app.state::<State>();
+        state.capturing.fetch_add(1, Ordering::SeqCst);
+        set_pill_visible(&app, false);
+        std::thread::sleep(Duration::from_millis(120));
         let result = capture::capture(mode, &path);
-        if hide_pill {
-            set_pill_visible(&app, true);
-        }
+        state.capturing.fetch_sub(1, Ordering::SeqCst);
+        pill(&app, PillState::Captured { captures: n });
         match result {
             Ok(c) => {
                 log(
@@ -321,7 +347,7 @@ fn finish(app: &AppHandle, active: Active) -> Result<String, String> {
     let duration = active.clock.elapsed();
     let recording = active.recorder.stop()?;
     // Let in-flight captures land.
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + Duration::from_secs(10);
     while active.pending.load(Ordering::SeqCst) > 0 && Instant::now() < deadline {
         std::thread::sleep(Duration::from_millis(20));
     }

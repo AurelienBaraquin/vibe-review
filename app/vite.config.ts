@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
 
-// Two small windows: settings (index.html) and the floating pill (pill.html).
+// Windows: settings (index.html), floating pill (pill.html), freeze & draw (overlay.html).
 export default defineConfig({
   clearScreen: false,
   server: { port: 1420, strictPort: true },
@@ -12,6 +12,7 @@ export default defineConfig({
       input: {
         settings: resolve(__dirname, "index.html"),
         pill: resolve(__dirname, "pill.html"),
+        overlay: resolve(__dirname, "overlay.html"),
       },
     },
   },

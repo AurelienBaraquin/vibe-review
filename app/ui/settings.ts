@@ -5,6 +5,8 @@ interface Settings {
   hotkey_record: string;
   hotkey_capture: string;
   hotkey_pause: string;
+  hotkey_freeze: string;
+  hotkey_region: string;
   push_to_talk: boolean;
   capture_mode: "active_window" | "full_screen";
   language: string | null;
@@ -67,6 +69,8 @@ async function load() {
   $<HTMLInputElement>("hotkey_record").value = s.hotkey_record;
   $<HTMLInputElement>("hotkey_capture").value = s.hotkey_capture;
   $<HTMLInputElement>("hotkey_pause").value = s.hotkey_pause;
+  $<HTMLInputElement>("hotkey_freeze").value = s.hotkey_freeze;
+  $<HTMLInputElement>("hotkey_region").value = s.hotkey_region;
   $<HTMLInputElement>("push_to_talk").checked = s.push_to_talk;
   $<HTMLSelectElement>("capture_mode").value = s.capture_mode;
   $<HTMLSelectElement>("engine").value = s.engine;
@@ -84,6 +88,8 @@ form.addEventListener("submit", async (e) => {
     hotkey_record: $<HTMLInputElement>("hotkey_record").value,
     hotkey_capture: $<HTMLInputElement>("hotkey_capture").value,
     hotkey_pause: $<HTMLInputElement>("hotkey_pause").value,
+    hotkey_freeze: $<HTMLInputElement>("hotkey_freeze").value,
+    hotkey_region: $<HTMLInputElement>("hotkey_region").value,
     push_to_talk: $<HTMLInputElement>("push_to_talk").checked,
     capture_mode: $<HTMLSelectElement>("capture_mode").value as Settings["capture_mode"],
     engine: $<HTMLSelectElement>("engine").value as Settings["engine"],
@@ -93,7 +99,7 @@ form.addEventListener("submit", async (e) => {
     keep_audio: $<HTMLInputElement>("keep_audio").checked,
     vocabulary: $<HTMLTextAreaElement>("vocabulary").value.trim(),
   };
-  const keys = [s.hotkey_record, s.hotkey_capture, s.hotkey_pause];
+  const keys = [s.hotkey_record, s.hotkey_capture, s.hotkey_pause, s.hotkey_freeze, s.hotkey_region];
   if (new Set(keys).size !== keys.length) {
     status.textContent = "Each hotkey must be different.";
     status.className = "error";

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Vibe Review — Draw</title>
+    <link rel="stylesheet" href="/ui/overlay.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="toolbar" hidden>
+      <button data-tool="pen" title="Pen (1)">✎</button>
+      <button data-tool="arrow" title="Arrow (2)">➜</button>
+      <button data-tool="rect" title="Rectangle (3)">▭</button>
+      <button data-tool="text" title="Text (4)">T</button>
+      <button data-tool="blur" title="Blur (5)">▦</button>
+      <span class="sep"></span>
+      <button id="undo" title="Undo (Ctrl+Z)">↶</button>
+      <button id="done" class="primary" title="Done (Enter)">Done</button>
+      <span class="hint">Keep talking while you draw · Esc to cancel</span>
+    </div>
+    <div id="region-hint" hidden>Drag a rectangle to capture · Esc to cancel</div>
+    <input id="text-input" type="text" hidden spellcheck="false" />
+    <script type="module" src="/ui/overlay.ts"></script>
+  </body>
+</html>

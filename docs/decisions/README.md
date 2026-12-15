@@ -23,3 +23,4 @@ What it makes easy, what it costs, what we gave up.
 | [0002](0002-english-repo-content.md) | Repo content in English | accepted |
 | [0003](0003-stack-and-capture.md) | Tauri 2, xcap, cpal; bundles in local app data | accepted |
 | [0004](0004-local-whisper.md) | whisper.cpp in-process, default model `small` | accepted |
+| [0005](0005-freeze-overlay.md) | Freeze & draw: in-memory freeze, canvas overlay, one clock | accepted |

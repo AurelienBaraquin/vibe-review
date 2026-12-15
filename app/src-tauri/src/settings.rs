@@ -26,6 +26,10 @@ pub struct Settings {
     pub hotkey_pause: String,
     /// The session starts paused and records only while `hotkey_pause` is held.
     pub push_to_talk: bool,
+    /// Freeze the screen and draw on it.
+    pub hotkey_freeze: String,
+    /// Freeze the screen and drag a rectangle to capture.
+    pub hotkey_region: String,
     pub capture_mode: CaptureMode,
     /// `None` = auto-detect. Otherwise an ISO code such as "fr" or "en".
     pub language: Option<String>,
@@ -50,6 +54,8 @@ impl Default for Settings {
             hotkey_capture: "Alt+Shift+S".into(),
             hotkey_pause: "Alt+Shift+P".into(),
             push_to_talk: false,
+            hotkey_freeze: "Alt+Shift+D".into(),
+            hotkey_region: "Alt+Shift+A".into(),
             capture_mode: CaptureMode::ActiveWindow,
             language: None,
             engine: Engine::Local,

@@ -4,6 +4,7 @@ mod audio;
 mod capture;
 mod clock;
 mod models;
+mod overlay;
 mod session;
 mod settings;
 mod transcribe;
@@ -106,6 +107,14 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
         .hotkey_pause
         .parse()
         .map_err(|e| format!("Bad pause hotkey '{}': {e}", s.hotkey_pause))?;
+    let freeze: Shortcut = s
+        .hotkey_freeze
+        .parse()
+        .map_err(|e| format!("Bad freeze hotkey '{}': {e}", s.hotkey_freeze))?;
+    let region: Shortcut = s
+        .hotkey_region
+        .parse()
+        .map_err(|e| format!("Bad region hotkey '{}': {e}", s.hotkey_region))?;
 
     let gs = app.global_shortcut();
     let _ = gs.unregister_all();
@@ -132,10 +141,22 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
         }
     })
     .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_pause))?;
+    gs.on_shortcut(freeze, |app, _, event| {
+        if event.state() == ShortcutState::Pressed {
+            overlay::start(app, overlay::FreezeMode::Draw);
+        }
+    })
+    .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_freeze))?;
+    gs.on_shortcut(region, |app, _, event| {
+        if event.state() == ShortcutState::Pressed {
+            overlay::start(app, overlay::FreezeMode::Region);
+        }
+    })
+    .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_region))?;
     log(
         app,
         format!(
-            "Hotkeys: {} start/stop, {} screenshot, {} {}",
+            "Hotkeys: {} start/stop, {} screenshot, {} {}, {} freeze & draw, {} region",
             s.hotkey_record,
             s.hotkey_capture,
             s.hotkey_pause,
@@ -143,7 +164,9 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
                 "hold to talk"
             } else {
                 "pause"
-            }
+            },
+            s.hotkey_freeze,
+            s.hotkey_region
         ),
     );
     Ok(())
@@ -193,7 +216,14 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_settings,
             save_settings,
-            list_models
+            list_models,
+            overlay::freeze_info,
+            overlay::freeze_pixels,
+            overlay::annotation_time,
+            overlay::save_freeze_png,
+            overlay::finish_freeze,
+            overlay::finish_region,
+            overlay::cancel_freeze
         ])
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -208,6 +238,22 @@ pub fn run() {
                 show_settings(handle);
             }
             log(handle, "Vibe Review started");
+            if overlay::selftest_enabled() {
+                // Dev only: start a review, freeze & draw by script, stop.
+                let app = handle.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(2));
+                    session::toggle(&app);
+                    std::thread::sleep(std::time::Duration::from_secs(1));
+                    session::take_capture(&app);
+                    std::thread::sleep(std::time::Duration::from_secs(1));
+                    overlay::start(&app, overlay::FreezeMode::Draw);
+                    std::thread::sleep(std::time::Duration::from_secs(5));
+                    overlay::start(&app, overlay::FreezeMode::Region);
+                    std::thread::sleep(std::time::Duration::from_secs(4));
+                    session::toggle(&app);
+                });
+            }
             Ok(())
         })
         .on_window_event(|window, event| {

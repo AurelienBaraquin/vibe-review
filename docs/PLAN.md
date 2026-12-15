@@ -63,12 +63,12 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 
 **Goal**: show precisely what you mean, including motion and drawings.
 
-- [ ] P2.1 Freeze & draw overlay: freeze, release mouse, keep recording (ANN-01)
-- [ ] P2.2 Drawing tools: pen, arrow, rectangle, text, undo (ANN-02)
-- [ ] P2.3 One stroke = one numbered annotation with color and timestamp; aligner support (ANN-03, TRX-04)
-- [ ] P2.4 Annotation coordinates in metadata (ANN-04)
-- [ ] P2.5 Blur tool (ANN-05)
-- [ ] P2.6 Region capture (CAP-07)
+- [x] P2.1 Freeze & draw overlay: freeze, release mouse, keep recording (ANN-01)
+- [x] P2.2 Drawing tools: pen, arrow, rectangle, text, undo (ANN-02)
+- [x] P2.3 One stroke = one numbered annotation with color and timestamp; aligner support (ANN-03, TRX-04)
+- [x] P2.4 Annotation coordinates in metadata (ANN-04)
+- [x] P2.5 Blur tool (ANN-05)
+- [x] P2.6 Region capture (CAP-07)
 - [ ] P2.7 Replay of the last ~5 s as keyframes (CAP-08)
 - [x] P2.8 Pause / resume and push-to-talk (CAP-03, CAP-04)
 - [ ] P2.9 Text note hotkey (CAP-11)

@@ -20,11 +20,11 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 | Cursor marker (CAP-06) | Your mouse position is drawn on the screenshot so the agent knows what "this button" is. | 1 | ✅ |
 | Capture context (CAP-09) | Each screenshot remembers the app, window title, size and scale (browser URL: phase 2). | 1 | ✅ |
 | Feedback (CAP-10) | A short sound and flash confirm each capture. | 1 | ✅ |
-| Region capture (CAP-07) | Drag a rectangle to capture just one part. | 2 | 📝 |
+| Region capture (CAP-07) | `Alt+Shift+A`, then drag a rectangle to capture just one part. | 2 | ✅ |
 | Replay (CAP-08) | Saves the last few seconds as keyframes, for bugs that only show in motion. | 2 | 📝 |
-| Freeze & draw (ANN-01..03) | Freezes the screen so you can circle, point and write on it while you keep talking. Each stroke gets a number and its own moment in the transcript. | 2 | 📝 |
-| Coordinates (ANN-04) | The exact position of each drawing is given to the agent — handy to place objects in a 2D game. | 2 | 📝 |
-| Blur (ANN-05) | Hide private information before sending. | 2 | 📝 |
+| Freeze & draw (ANN-01..03) | Freezes the screen so you can circle, point and write on it while you keep talking. Each stroke gets a number and its own moment in the transcript. `Alt+Shift+D` to freeze, draw (pen, arrow, rectangle, text), `Enter` or the hotkey again when done, `Esc` to cancel. | 2 | ✅ |
+| Coordinates (ANN-04) | The exact position of each drawing (box and path, in image pixels) is given to the agent — handy to place objects in a 2D game. | 2 | ✅ |
+| Blur (ANN-05) | Hide private information before sending (blur tool in freeze & draw; also applied to the original image). | 2 | ✅ |
 | Custom hotkeys (CAP-12) | Change every shortcut in the settings (tray icon → Settings). Mouse side buttons come in phase 2. | 1 / 2 | 🚧 |
 
 ## Turning voice into text

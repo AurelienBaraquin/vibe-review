@@ -18,7 +18,7 @@ Vibe Review is a free, open-source desktop app that lets a developer review what
 | `docs/decisions/` | Short decision records (ADR), one file per decision |
 | `Cargo.toml` | Rust workspace (`crates/vr-core`, `app/src-tauri`); toolchain pinned to stable in `rust-toolchain.toml` |
 | `crates/vr-core/` | Pure logic, no OS: `Word`, `align` (markers in the transcript), `bundle` (`review.md` + `meta.json`). Fully unit tested |
-| `app/` | Tauri 2 desktop app: Rust in `app/src-tauri/src`, vanilla TypeScript UI in `app/ui` (`index.html` = settings, `pill.html` = floating pill) |
+| `app/` | Tauri 2 desktop app: Rust in `app/src-tauri/src`, vanilla TypeScript UI in `app/ui` (`index.html` = settings, `pill.html` = floating pill, `overlay.html` = freeze & draw). Dev self-test of freeze & draw: run `tauri dev` with `VR_SELFTEST=1` (debug builds only; covers the screen for a few seconds) |
 | `scripts/win-dev.cmd` | Runs a command in the Windows build environment (MSVC + libclang) |
 | `.cargo/config.toml` | whisper.cpp build flags (AVX2, optimisation) |
 | `skill/vibe-review/` | The `/vibe-review` skill: `SKILL.md` + `scripts/fetch.sh` (POSIX sh: Git Bash, WSL, Linux, macOS) |

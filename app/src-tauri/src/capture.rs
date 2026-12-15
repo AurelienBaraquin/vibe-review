@@ -35,6 +35,58 @@ pub fn cursor_position() -> Option<(i32, i32)> {
     None
 }
 
+/// The focused window, never one of ours (pill, settings, overlay).
+pub fn focused_window() -> Option<Window> {
+    Window::all().ok()?.into_iter().find(|w| {
+        w.pid().map(|p| p != std::process::id()).unwrap_or(true)
+            && w.is_focused().unwrap_or(false)
+            && !w.is_minimized().unwrap_or(true)
+    })
+}
+
+/// A whole screen frozen in memory, for freeze & draw.
+pub struct Frozen {
+    pub image: RgbaImage,
+    pub cursor: Option<Point>,
+    pub context: CaptureContext,
+    /// Screen position and size in physical pixels (to place the overlay).
+    pub position: (i32, i32),
+    pub size: (u32, u32),
+}
+
+/// Captures the screen under the cursor without drawing the cursor ring.
+/// The context names the window that had focus, which is what the user reviews.
+pub fn freeze_screen() -> Result<Frozen, String> {
+    let cursor = cursor_position();
+    let (cx, cy) = cursor.unwrap_or((0, 0));
+    let m = Monitor::from_point(cx, cy).map_err(err)?;
+    let image = m.capture_image().map_err(err)?;
+    let position = (m.x().map_err(err)?, m.y().map_err(err)?);
+    let size = (m.width().map_err(err)?, m.height().map_err(err)?);
+    let focused = focused_window();
+    let context = CaptureContext {
+        app: focused
+            .as_ref()
+            .and_then(|w| w.app_name().ok())
+            .filter(|s| !s.is_empty()),
+        title: focused
+            .as_ref()
+            .and_then(|w| w.title().ok())
+            .filter(|s| !s.is_empty()),
+        url: None,
+        size: [image.width(), image.height()],
+        scale: m.scale_factor().unwrap_or(1.0) as f64,
+    };
+    let cursor = cursor.and_then(|c| to_image_coords(c, position, size, &image));
+    Ok(Frozen {
+        image,
+        cursor,
+        context,
+        position,
+        size,
+    })
+}
+
 fn err(e: impl std::fmt::Display) -> String {
     format!("Capture failed: {e}")
 }
@@ -45,12 +97,7 @@ pub fn capture(mode: CaptureMode, out: &Path) -> Result<Captured, String> {
 
     // Active window (falls back to the screen under the cursor).
     let focused = match mode {
-        CaptureMode::ActiveWindow => Window::all().map_err(err)?.into_iter().find(|w| {
-            // Never capture our own windows (pill, settings).
-            w.pid().map(|p| p != std::process::id()).unwrap_or(true)
-                && w.is_focused().unwrap_or(false)
-                && !w.is_minimized().unwrap_or(true)
-        }),
+        CaptureMode::ActiveWindow => focused_window(),
         CaptureMode::FullScreen => None,
     };
 
