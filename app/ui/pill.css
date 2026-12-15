@@ -1,0 +1,26 @@
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  user-select: none;
+}
+#pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 4px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: rgba(20, 20, 24, 0.88);
+  color: #f2f2f2;
+  font-size: 13px;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #888;
+}

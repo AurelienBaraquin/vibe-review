@@ -15,8 +15,10 @@ Vibe Review is a free, open-source desktop app that lets a developer review what
 | `docs/features.md` | Every feature in plain words, with status |
 | `docs/PLAN.md` | Phases, tasks, exit criteria |
 | `docs/decisions/` | Short decision records (ADR), one file per decision |
-| `app/` | Tauri 2 desktop app (Rust core in `app/src-tauri`, UI in `app/ui`) — *created in phase 0* |
-| `skill/` | The `/vibe-review` skill: `SKILL.md` + fetch scripts — *created in phase 1* |
+| `Cargo.toml` | Rust workspace (`crates/vr-core`, `app/src-tauri`); toolchain pinned to stable in `rust-toolchain.toml` |
+| `crates/vr-core/` | Pure logic, no OS: `Word`, `align` (markers in the transcript), `bundle` (`review.md` + `meta.json`). Fully unit tested |
+| `app/` | Tauri 2 desktop app: Rust in `app/src-tauri/src`, vanilla TypeScript UI in `app/ui` (`index.html` = settings, `pill.html` = floating pill) |
+| `skill/vibe-review/` | The `/vibe-review` skill: `SKILL.md` + `scripts/fetch.sh` (POSIX sh: Git Bash, WSL, Linux, macOS) |
 
 Update this table when the layout changes.
 
@@ -61,4 +63,15 @@ Documentation is part of the work, not an afterthought.
 
 ## Commands
 
-To be filled in phase 0 (build, run, test, lint).
+Prerequisites (Windows): Rust (rustup), Node 22+, Visual Studio Build Tools (C++), CMake, WebView2.
+
+```sh
+cd app && npm install          # once
+cd app && npm run tauri dev    # run the app with hot reload
+cargo test --workspace         # all tests (vr-core logic)
+cargo fmt --all --check        # formatting
+cargo clippy --workspace -- -D warnings
+cd app && npm run tauri build  # Windows installer (NSIS) in target/release/bundle
+```
+
+**Windows path length**: the MSVC linker fails with `LNK1104` when paths exceed 260 characters. Clone the repo in a short path (e.g. `C:\dev\vibe-review`) or set `CARGO_TARGET_DIR` to a short folder.

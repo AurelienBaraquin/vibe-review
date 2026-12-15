@@ -20,7 +20,7 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 **Goal**: a documented repo and proof that every risky technical piece works on Windows.
 
 - [x] P0.1 Create the public repo, license, README, SPEC, CLAUDE.md, docs, plan
-- [ ] P0.2 Scaffold the Tauri 2 app (`app/`), tray icon, empty settings window; fill the *Commands* section of CLAUDE.md
+- [x] P0.2 Scaffold the Tauri 2 app (`app/`), tray icon, empty settings window; fill the *Commands* section of CLAUDE.md
 - [ ] P0.3 Spike: global hotkeys that work while another app (browser, game) has focus
 - [ ] P0.4 Spike: capture the active window and the full screen, with cursor position, on a HiDPI display
 - [ ] P0.5 Spike: record the mic to a 16 kHz mono WAV with a shared session clock
@@ -46,8 +46,8 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [ ] P1.6 Capture feedback: sound + flash (CAP-10)
 - [ ] P1.7 Local transcription with whisper.cpp, model download on first run, language detection (TRX-01, TRX-06)
 - [ ] P1.8 Optional Groq transcription with the user's key (TRX-02)
-- [ ] P1.9 Aligner: insert markers at word boundaries, edge cases, unit tests (TRX-03, TRX-04)
-- [ ] P1.10 Bundle writer: `review.md`, `meta.json`, images (EXP-01)
+- [x] P1.9 Aligner: insert markers at word boundaries, edge cases, unit tests (TRX-03, TRX-04)
+- [x] P1.10 Bundle writer: `review.md`, `meta.json`, images (EXP-01)
 - [ ] P1.11 Clipboard command with local path, Windows and WSL forms (EXP-02, EXP-03 local)
 - [ ] P1.12 Skill v1: `SKILL.md` + local fetch script + reading instructions + `.gitignore` handling (AGT-01, AGT-02)
 - [ ] P1.13 Settings: keyboard hotkeys, capture mode, engine, language (CAP-12 keyboard)
