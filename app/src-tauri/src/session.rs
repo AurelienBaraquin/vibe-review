@@ -59,6 +59,8 @@ pub struct State {
     pub(crate) note: Mutex<Option<crate::note::PendingNote>>,
     /// Review shown in the preview window, waiting for "Send".
     pub(crate) preview: Mutex<Option<PathBuf>>,
+    /// Visible part of the pill window (x, y, w, h, logical px), for clicks.
+    pub(crate) pill_box: Mutex<[f64; 4]>,
 }
 
 /// What the pill shows.
@@ -75,6 +77,10 @@ pub enum PillState {
     Captured {
         captures: usize,
     },
+    /// Short confirmation shown for a moment over the timer ("Replay saved").
+    Notice {
+        message: String,
+    },
     Processing {
         message: String,
     },
@@ -85,6 +91,18 @@ pub enum PillState {
         message: String,
     },
     Hidden,
+}
+
+/// Shows a short confirmation in the pill, during a review only.
+pub fn notice(app: &AppHandle, message: impl Into<String>) {
+    if app.state::<State>().active.lock().unwrap().is_some() {
+        pill(
+            app,
+            PillState::Notice {
+                message: message.into(),
+            },
+        );
+    }
 }
 
 pub fn pill(app: &AppHandle, state: PillState) {

@@ -50,6 +50,8 @@ pub struct Settings {
     pub keep_audio: bool,
     /// Show the review before copying the command (edit text, remove captures).
     pub preview: bool,
+    /// Show the shortcut list under the pill during a review.
+    pub pill_shortcuts: bool,
     /// Names and terms Whisper should recognise (product, component, game names).
     /// Passed as the initial prompt.
     pub vocabulary: String,
@@ -115,6 +117,7 @@ impl Default for Settings {
             groq_api_key: None,
             keep_audio: false,
             preview: false,
+            pill_shortcuts: true,
             vocabulary: DEFAULT_VOCABULARY.into(),
             projects: Vec::new(),
             active_project: None,

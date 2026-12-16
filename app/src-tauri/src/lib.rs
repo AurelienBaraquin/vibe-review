@@ -8,6 +8,7 @@ mod models;
 mod mouse;
 mod note;
 mod overlay;
+mod pill;
 mod preview;
 mod replay;
 mod selftest;
@@ -128,13 +129,13 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 }
 
 /// Small borderless, transparent, always-on-top window that never takes focus
-/// or mouse clicks, centred at the top of the primary screen.
+/// (clicks only over its content, see `pill.rs`), centred at the top of the primary screen.
 fn build_pill(app: &AppHandle) -> tauri::Result<()> {
-    const W: f64 = 300.0;
-    const H: f64 = 44.0;
+    const W: f64 = pill::WIDTH;
+    let h = pill::initial_height(app);
     let window = WebviewWindowBuilder::new(app, "pill", WebviewUrl::App("pill.html".into()))
         .title("Vibe Review")
-        .inner_size(W, H)
+        .inner_size(W, h)
         .decorations(false)
         .transparent(true)
         .shadow(false)
@@ -156,6 +157,46 @@ fn build_pill(app: &AppHandle) -> tauri::Result<()> {
     }
     Ok(())
 }
+
+/// True on key press. Also stops Windows from treating the hotkey's modifiers
+/// as a shortcut of their own: the hotkey's letter never reaches Windows, so on
+/// release it sees a bare Alt+Shift (switch keyboard language) or a bare Alt
+/// (open the menu bar). A dummy unassigned key (0xE8, as AutoHotkey does) in
+/// between breaks that.
+fn pressed(event: &tauri_plugin_global_shortcut::ShortcutEvent) -> bool {
+    let down = event.state() == ShortcutState::Pressed;
+    if down {
+        mask_modifiers();
+    }
+    down
+}
+
+#[cfg(windows)]
+fn mask_modifiers() {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
+    };
+    let key = |flags| INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: 0xE8,
+                wScan: 0,
+                dwFlags: flags,
+                time: 0,
+                dwExtraInfo: 0,
+            },
+        },
+    };
+    let inputs = [key(0), key(KEYEVENTF_KEYUP)];
+    // SAFETY: two well-formed keyboard inputs.
+    unsafe {
+        SendInput(2, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32);
+    }
+}
+
+#[cfg(not(windows))]
+fn mask_modifiers() {}
 
 fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
     let s = app
@@ -197,19 +238,20 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
     let gs = app.global_shortcut();
     let _ = gs.unregister_all();
     gs.on_shortcut(record, |app, _, event| {
-        if event.state() == ShortcutState::Pressed {
+        if pressed(&event) {
             session::toggle(app);
         }
     })
     .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_record))?;
     gs.on_shortcut(capture, |app, _, event| {
-        if event.state() == ShortcutState::Pressed {
+        if pressed(&event) {
             session::take_capture(app);
         }
     })
     .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_capture))?;
     let push_to_talk = s.push_to_talk;
     gs.on_shortcut(pause, move |app, _, event| {
+        let _ = pressed(&event); // mask the modifiers
         match (push_to_talk, event.state()) {
             // Push-to-talk: held = talking, released = paused.
             (true, ShortcutState::Pressed) => session::set_paused(app, false),
@@ -220,25 +262,25 @@ fn register_hotkeys(app: &AppHandle) -> Result<(), String> {
     })
     .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_pause))?;
     gs.on_shortcut(freeze, |app, _, event| {
-        if event.state() == ShortcutState::Pressed {
+        if pressed(&event) {
             overlay::start(app, overlay::FreezeMode::Draw);
         }
     })
     .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_freeze))?;
     gs.on_shortcut(region, |app, _, event| {
-        if event.state() == ShortcutState::Pressed {
+        if pressed(&event) {
             overlay::start(app, overlay::FreezeMode::Region);
         }
     })
     .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_region))?;
     gs.on_shortcut(replay_key, |app, _, event| {
-        if event.state() == ShortcutState::Pressed {
+        if pressed(&event) {
             replay::save(app);
         }
     })
     .map_err(|e| format!("Hotkey {}: {e}", s.hotkey_replay))?;
     gs.on_shortcut(note_key, |app, _, event| {
-        if event.state() == ShortcutState::Pressed {
+        if pressed(&event) {
             note::open(app);
         }
     })
@@ -323,7 +365,10 @@ pub fn run() {
             preview::preview_load,
             preview::preview_image,
             preview::preview_send,
-            preview::preview_discard
+            preview::preview_discard,
+            pill::pill_info,
+            pill::set_pill_expanded,
+            pill::pill_hit_box
         ])
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -333,6 +378,7 @@ pub fn run() {
             *app.state::<session::State>().settings.lock().unwrap() = settings::load(handle);
             build_tray(handle)?;
             build_pill(handle)?;
+            pill::watch_mouse(handle);
             if let Err(e) = register_hotkeys(handle) {
                 log(handle, e);
                 show_settings(handle);

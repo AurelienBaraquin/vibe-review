@@ -63,7 +63,7 @@ body {
 #pill[data-state="error"] .dot {
   background: #ff3b30;
 }
-#pill:not([data-state="recording"]):not([data-state="captured"]) .meter {
+#pill:not([data-state="recording"]):not([data-state="captured"]):not([data-state="notice"]) .meter {
   display: none;
 }
 #pill.paused .dot {
@@ -86,4 +86,53 @@ body {
   100% {
     background: rgba(20, 20, 24, 0.9);
   }
+}
+
+#toggle {
+  display: none;
+  flex: none;
+  margin-right: -8px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 12px;
+  opacity: 0.7;
+  cursor: pointer;
+}
+#toggle:hover {
+  opacity: 1;
+}
+#pill[data-state="recording"] #toggle,
+#pill[data-state="captured"] #toggle,
+#pill[data-state="notice"] #toggle {
+  display: block;
+}
+#pill.open #toggle {
+  transform: rotate(180deg);
+}
+#keys {
+  width: fit-content;
+  max-width: 292px;
+  margin: 2px auto 0;
+  padding: 8px 12px;
+  list-style: none;
+  border-radius: 12px;
+  background: rgba(20, 20, 24, 0.9);
+  color: #f2f2f2;
+  font-size: 12px;
+}
+#keys li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+#keys kbd {
+  font: 11px ui-monospace, Consolas, monospace;
+  opacity: 0.75;
+}
+#pill[data-state="notice"] .dot {
+  background: #34c759;
 }

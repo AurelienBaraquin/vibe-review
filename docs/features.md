@@ -7,7 +7,7 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 | Feature | What it does | Phase | Status |
 |---|---|---|---|
 | Review session (CAP-01) | One hotkey (default `Alt+Shift+V`) to start, the same to stop. Talk freely while you use your app. | 1 | ✅ |
-| Floating pill (CAP-02) | A tiny bar shows you are recording, your voice level, the number of captures and the time. | 1 | ✅ |
+| Floating pill (CAP-02) | A tiny bar shows you are recording, your voice level, the number of captures and the time. Its arrow shows or hides the list of shortcuts (shown by default, remembered). | 1 / 2 | ✅ |
 | Pause / resume (CAP-03) | `Alt+Shift+P` stops recording for a moment without ending the review. Paused time is cut from the audio and the timeline. | 2 | ✅ |
 | Push-to-talk (CAP-04) | Setting: the review starts paused and records only while you hold the pause key. | 2 | ✅ |
 | Text note (CAP-11) | `Alt+Shift+N` opens a small box: type a remark instead of saying it (noisy place, mic off). It lands in the transcript as `[note: …]` at the moment you pressed the key. | 2 | ✅ |
@@ -19,7 +19,7 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 | Screenshot (CAP-05) | One hotkey (default `Alt+Shift+S`) takes a screenshot of the active window (or the whole screen, setting). | 1 | ✅ |
 | Cursor marker (CAP-06) | Your mouse position is drawn on the screenshot so the agent knows what "this button" is. | 1 | ✅ |
 | Capture context (CAP-09) | Each screenshot remembers the app, window title, size and scale, and the page address when it is a browser (Chrome, Edge, Brave, Firefox, Opera; read from the address bar, best effort). | 1 / 2 | ✅ |
-| Feedback (CAP-10) | A short sound and flash confirm each capture. | 1 | ✅ |
+| Feedback (CAP-10) | A short sound and flash confirm each capture, replay and note, with a word in the bar ("Replay saved"). | 1 / 2 | ✅ |
 | Region capture (CAP-07) | `Alt+Shift+A`, then drag a rectangle to capture just one part. | 2 | ✅ |
 | Replay (CAP-08) | `Alt+Shift+X` saves the last ~6 seconds as 5 keyframes, for bugs that only show in motion. The screen is sampled twice a second in memory only (can be turned off in the settings). | 2 | ✅ |
 | Freeze & draw (ANN-01..03) | Freezes the screen so you can circle, point and write on it while you keep talking. Each stroke gets a number and its own moment in the transcript. `Alt+Shift+D` to freeze, draw (pen, arrow, rectangle, text), `Enter` or the hotkey again when done, `Esc` to cancel. | 2 | ✅ |

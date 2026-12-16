@@ -54,6 +54,8 @@ In WSL, `~` is your Linux home: run the command from WSL too if you use Claude C
 4. **`Alt+Shift+V`** again: stop. Wait for "Ready" (transcription runs on your computer). With "Preview before sending" on, a window opens first: fix a word, remove a capture, then click "Copy the command".
 5. Paste (`Ctrl+V`) into your agent: `/vibe-review C:\Users\…\reviews\<id>`. In WSL the skill converts the path itself.
 
+The bar at the top shows a list of all shortcuts during a review; click its arrow to hide it. Settings are saved as soon as you change them.
+
 Reviews are stored in `%LOCALAPPDATA%\dev.vibereview.app\reviews\`. The audio is deleted after transcription unless you tick "Keep the audio file".
 
 ### Settings

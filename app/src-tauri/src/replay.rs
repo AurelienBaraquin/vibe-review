@@ -14,11 +14,7 @@ use image::{imageops, RgbImage};
 use tauri::{AppHandle, Manager};
 use vr_core::bundle::{replay_id, Event};
 
-use crate::{
-    capture::cursor_position,
-    log,
-    session::{pill, PillState, State},
-};
+use crate::{capture::cursor_position, log, session::State};
 
 /// Seconds kept in memory.
 pub const WINDOW_S: f64 = 6.0;
@@ -126,12 +122,14 @@ pub fn save(app: &AppHandle) {
     let Some(buffer) = buffer else {
         pending.fetch_sub(1, Ordering::SeqCst);
         log(app, "Replay is turned off in the settings");
+        crate::session::notice(app, "Replay is off (Settings)");
         return;
     };
     let frames = buffer.keyframes(KEYFRAMES);
     if frames.is_empty() {
         pending.fetch_sub(1, Ordering::SeqCst);
         log(app, "Replay: nothing recorded yet");
+        crate::session::notice(app, "Replay: nothing yet");
         return;
     }
     let app = app.clone();
@@ -157,12 +155,7 @@ pub fn save(app: &AppHandle) {
                     frames: files,
                     interval_s,
                 });
-                pill(
-                    &app,
-                    PillState::Processing {
-                        message: "Replay saved".into(),
-                    },
-                );
+                crate::session::notice(&app, "Replay saved");
             }
             Err(e) => log(&app, format!("{id}: {e}")),
         }

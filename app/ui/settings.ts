@@ -57,7 +57,10 @@ for (const input of document.querySelectorAll<HTMLInputElement>(".hotkey")) {
   input.addEventListener("keydown", (e) => {
     e.preventDefault();
     const combo = comboFromEvent(e);
-    if (combo) input.value = combo;
+    if (combo && combo !== input.value) {
+      input.value = combo;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
   });
 }
 
@@ -91,6 +94,9 @@ function showEngine() {
 }
 $<HTMLSelectElement>("engine").addEventListener("change", showEngine);
 
+/** Last settings read from Rust: keeps fields this page does not show. */
+let loaded: Settings | null = null;
+
 async function load() {
   const [s, models] = await Promise.all([invoke<Settings>("get_settings"), invoke<ModelInfo[]>("list_models")]);
   const model = $<HTMLSelectElement>("model");
@@ -119,11 +125,16 @@ async function load() {
   $<HTMLTextAreaElement>("projects").value = s.projects.map((p) => `${p.name}: ${p.words}`).join("\n");
   fillProjects(s.active_project);
   showEngine();
+  loaded = s;
 }
+
+// Settings are saved as soon as something changes: no button to forget.
+form.addEventListener("change", () => form.requestSubmit());
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const s: Settings = {
+    ...loaded!,
     hotkey_record: $<HTMLInputElement>("hotkey_record").value,
     hotkey_capture: $<HTMLInputElement>("hotkey_capture").value,
     hotkey_pause: $<HTMLInputElement>("hotkey_pause").value,

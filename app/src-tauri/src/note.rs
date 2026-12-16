@@ -98,6 +98,7 @@ pub(crate) fn finish(app: &AppHandle, text: Option<String>) {
             .lock()
             .unwrap()
             .push(Event::Note { t: note.t, text });
+        crate::session::notice(app, "Note saved");
     }
     note.pending.fetch_sub(1, Ordering::SeqCst);
     restore_focus(note.previous);
