@@ -4,6 +4,7 @@ mod audio;
 mod browser;
 mod capture;
 mod clock;
+mod live;
 mod models;
 mod mouse;
 mod note;
@@ -31,6 +32,47 @@ pub fn transcribe_local(
     prompt: Option<&str>,
 ) -> Result<(Vec<vr_core::Word>, Option<String>), String> {
     transcribe::local(model, audio, language, prompt).map(|t| (t.words, t.language))
+}
+
+/// Feeds samples to the live transcriber as a microphone would (10 ms blocks,
+/// in real time), then stops. Returns the words and how long the stop waited.
+pub fn live_from_samples(
+    model: &std::path::Path,
+    samples: &[f32],
+    rate: u32,
+    prompt: Option<&str>,
+) -> Result<(Vec<vr_core::Word>, f64), String> {
+    let live = live::Live::start(live::Options {
+        model: model.to_path_buf(),
+        input_rate: rate,
+        language: None,
+        prompt: prompt.map(str::to_string),
+    });
+    let tx = live.sender();
+    let block = rate as usize / 100;
+    let start = std::time::Instant::now();
+    for (i, chunk) in samples.chunks(block).enumerate() {
+        let due = std::time::Duration::from_secs_f64((i * block) as f64 / rate as f64);
+        if let Some(wait) = due.checked_sub(start.elapsed()) {
+            std::thread::sleep(wait);
+        }
+        let _ = tx.send(chunk.to_vec());
+    }
+    drop(tx);
+    let stop = std::time::Instant::now();
+    let transcript = live.finish()?;
+    Ok((transcript.words, stop.elapsed().as_secs_f64()))
+}
+
+/// Phrase-by-phrase transcription (as during a live review), for examples and benchmarks.
+pub fn transcribe_by_phrase(
+    model: &std::path::Path,
+    audio: &[f32],
+    language: Option<&str>,
+    prompt: Option<&str>,
+    dtw: bool,
+) -> Result<(Vec<vr_core::Word>, Option<String>), String> {
+    transcribe::local_by_phrase(model, audio, language, prompt, dtw).map(|t| (t.words, t.language))
 }
 
 /// Sends a line to the development log shown in the settings window.

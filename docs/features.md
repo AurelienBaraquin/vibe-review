@@ -33,7 +33,8 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 |---|---|---|---|
 | Local transcription (TRX-01) | Whisper runs on your computer. Free and private. The model (~190 MB) is downloaded on first use; pick a bigger one in the settings for better quality. | 1 | ✅ |
 | Cloud transcription (TRX-02) | Optional, faster, with your own Groq key (Settings → Engine). | 1 | 🚧 |
-| Captures in the right place (TRX-03/04) | Every capture and drawing is inserted at the exact word you were saying. | 1 | ✅ |
+| Captures in the right place (TRX-03/04) | Every capture and drawing is inserted at the exact word you were saying (word times within ~0.2 s). | 1 / 2 | ✅ |
+| Live transcription (TRX-08) | Your voice is transcribed sentence by sentence while you review: when you stop, the review is ready almost at once instead of after a long wait. Local engine only. | 2 | ✅ |
 | Language detection (TRX-06) | Talk in your language; it is detected automatically, or force it in the settings. | 1 | ✅ |
 | Project glossary (TRX-05) | Teach it your component and game names so they are transcribed correctly. Today: a global "Words to recognise" list in the settings (Claude Code, Codex, Cursor… by default). Plus one list per project (Settings → Projects, `Name: words`); pick the active project in the settings or the tray menu. Its name appears in the review title. | 1 / 2 | ✅ |
 

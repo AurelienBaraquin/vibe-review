@@ -32,6 +32,8 @@ pub struct Active {
     created: String,
     pub(crate) clock: SessionClock,
     recorder: Recorder,
+    /// Transcribes phrase by phrase during the review (local engine).
+    live: Option<crate::live::Live>,
     /// Filled by capture threads, which may finish after the session stopped.
     pub(crate) events: Arc<Mutex<Vec<Event>>>,
     /// Captures still being written; `finish` waits for them.
@@ -220,12 +222,33 @@ fn start(app: &AppHandle) -> Result<(), String> {
     std::fs::create_dir_all(dir.join("captures")).map_err(|e| e.to_string())?;
 
     let state = app.state::<State>();
-    let (push_to_talk, replay_on) = {
+    let (push_to_talk, replay_on, live_options) = {
         let s = state.settings.lock().unwrap();
-        (s.push_to_talk, s.replay)
+        // Live transcription needs the local model already on disk.
+        let model = crate::models::dir(app)
+            .map(|d| d.join(&s.model))
+            .ok()
+            .filter(|p| s.engine == crate::settings::Engine::Local && p.exists());
+        let options = model.map(|model| crate::live::Options {
+            model,
+            input_rate: 0,
+            language: s.language.clone(),
+            prompt: s.prompt(),
+        });
+        (s.push_to_talk, s.replay, options)
     };
     let replay_buffer = replay_on.then(crate::replay::Buffer::default);
-    let recorder = Recorder::start(&dir.join("audio.wav"), state.level.clone())?;
+    let mut live = None;
+    let recorder = Recorder::start(&dir.join("audio.wav"), state.level.clone(), |rate| {
+        let options = live_options?;
+        let l = crate::live::Live::start(crate::live::Options {
+            input_rate: rate,
+            ..options
+        });
+        let tx = l.sender();
+        live = Some(l);
+        Some(tx)
+    })?;
     let mut clock = SessionClock::start(Instant::now());
     if push_to_talk {
         clock.pause();
@@ -238,6 +261,7 @@ fn start(app: &AppHandle) -> Result<(), String> {
         created: now.format("%Y-%m-%d %H:%M").to_string(),
         clock,
         recorder,
+        live,
         events: Arc::default(),
         pending: Arc::default(),
         captures: Arc::default(),
@@ -415,7 +439,26 @@ fn finish(app: &AppHandle, active: Active) -> Result<Option<String>, String> {
         },
     );
     let settings = app.state::<State>().settings.lock().unwrap().clone();
-    let transcript = transcribe::run(app, &recording, &settings)?;
+    let live = active.live.map(|live| {
+        pill(
+            app,
+            PillState::Processing {
+                message: "Finishing the transcript…".into(),
+            },
+        );
+        live.finish()
+    });
+    let transcript = match live {
+        Some(Ok(transcript)) => transcript,
+        Some(Err(e)) => {
+            log(
+                app,
+                format!("Live transcription failed ({e}), transcribing the file"),
+            );
+            transcribe::run(app, &recording, &settings)?
+        }
+        None => transcribe::run(app, &recording, &settings)?,
+    };
 
     let mut events = std::mem::take(&mut *active.events.lock().unwrap());
     events.sort_by(|a, b| a.t().total_cmp(&b.t()));

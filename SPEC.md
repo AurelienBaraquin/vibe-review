@@ -71,6 +71,7 @@ IDs are referenced by the plan, commits and docs. Phase = target phase in the pl
 | TRX-05 | Project glossary passed to the recognizer as a hint (global list + one per project, active project picked in the tray) | 1 / 2 |
 | TRX-06 | Language auto-detection, overridable | 1 |
 | TRX-07 | No extra LLM cleanup pass: the raw transcript is sent; the skill tells the agent to ignore disfluencies | 1 |
+| TRX-08 | Live transcription: the voice is transcribed phrase by phrase during the review, so the review is ready about one second after stopping; word times accurate to a few tenths of a second | 2 |
 
 ### 5.4 Export & transport (EXP)
 

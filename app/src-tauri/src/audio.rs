@@ -48,7 +48,13 @@ pub struct Recorder {
 
 impl Recorder {
     /// Starts recording the default input device into `path`.
-    pub fn start(path: &Path, level: Level) -> Result<Self, String> {
+    /// `live` gets the microphone rate and may return a channel that receives
+    /// every recorded block too (live transcription), paused time left out.
+    pub fn start(
+        path: &Path,
+        level: Level,
+        live: impl FnOnce(u32) -> Option<mpsc::Sender<Vec<f32>>>,
+    ) -> Result<Self, String> {
         let host = cpal::default_host();
         let device = host.default_input_device().ok_or("No microphone found")?;
         let config = device
@@ -67,6 +73,7 @@ impl Recorder {
         let mut writer =
             hound::WavWriter::create(path, spec).map_err(|e| format!("WAV file: {e}"))?;
 
+        let live = live(sample_rate);
         let paused = Arc::new(AtomicBool::new(false));
         let (block_tx, block_rx) = mpsc::channel::<Vec<f32>>();
         let writer_paused = paused.clone();
@@ -79,8 +86,11 @@ impl Recorder {
                     continue;
                 }
                 level.set(rms(&block));
-                for s in block {
+                for &s in &block {
                     writer.write_sample(s).map_err(|e| e.to_string())?;
+                }
+                if let Some(live) = &live {
+                    let _ = live.send(block);
                 }
             }
             level.set(0.0);

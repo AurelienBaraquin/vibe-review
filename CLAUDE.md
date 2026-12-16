@@ -17,7 +17,7 @@ Vibe Review is a free, open-source desktop app that lets a developer review what
 | `docs/PLAN.md` | Phases, tasks, exit criteria |
 | `docs/decisions/` | Short decision records (ADR), one file per decision |
 | `Cargo.toml` | Rust workspace (`crates/vr-core`, `app/src-tauri`); toolchain pinned to stable in `rust-toolchain.toml` |
-| `crates/vr-core/` | Pure logic, no OS: `Word`, `align` (markers in the transcript), `bundle` (`review.md` + `meta.json`). Fully unit tested |
+| `crates/vr-core/` | Pure logic, no OS: `Word`, `align` (markers in the transcript), `bundle` (`review.md` + `meta.json`), `segment` (phrases cut at pauses, for live transcription). Fully unit tested |
 | `app/` | Tauri 2 desktop app: Rust in `app/src-tauri/src`, vanilla TypeScript UI in `app/ui` (`index.html` = settings, `pill.html` = floating pill, `overlay.html` = freeze & draw and region, `note.html` = typed note, `preview.html` = preview before sending). Optional GPU builds: cargo features `cuda` / `vulkan` on `vibe-review`. Dev self-test (`app/src-tauri/src/selftest.rs`): run `tauri dev` with `VR_SELFTEST=1` (debug builds only) to drive a whole review by script — screenshot, freeze & draw, region, replay, note, preview; it covers the screen for a few seconds |
 | `scripts/win-dev.cmd` | Runs a command in the Windows build environment (MSVC + libclang) |
 | `.cargo/config.toml` | whisper.cpp build flags (AVX2, optimisation) |
@@ -80,6 +80,8 @@ scripts\win-dev.cmd npm --prefix app run tauri build    # Windows installer (NSI
 # Benchmarks / end-to-end without mic (release):
 scripts\win-dev.cmd cargo run --release -p vibe-review --example bench -- <wav> <model>...
 scripts\win-dev.cmd cargo run --release -p vibe-review --example review_from_wav -- <wav> <model> <out_dir> <t1> [t2...]
+# Word-timing error per method, given the true phrase starts (VR_LIVE=1: simulate a live review):
+scripts\win-dev.cmd cargo run --release -p vibe-review --example timing -- <wav> <model> <onset>...
 ```
 
 **Windows path length**: the MSVC linker fails with `LNK1104` when paths exceed 260 characters. Clone the repo in a short path (e.g. `C:\dev\vibe-review`) or set `CARGO_TARGET_DIR` to a short folder.

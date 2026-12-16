@@ -48,10 +48,8 @@ Why Tauri: small binaries, one codebase for Windows, macOS and Linux, native acc
 
 ## 3. Transcription
 
-After the session stops, the WAV goes through:
-
-- **whisper.cpp** locally by default, compiled into the app with `whisper-rs` (model downloaded on first run; default `small` q5_1, see [ADR 0004](decisions/0004-local-whisper.md));
-- or **Groq's Whisper API** with the user's own key, if configured.
+- **whisper.cpp** locally by default, compiled into the app with `whisper-rs` (model downloaded on first run; default `small` q5_1, see [ADR 0004](decisions/0004-local-whisper.md)). It runs **live** ([ADR 0008](decisions/0008-live-transcription.md)): the mic audio (paused time left out) goes to a segmenter (`vr-core::segment`) that cuts phrases at the pauses, and a worker thread (`live.rs`) transcribes each phrase while the user keeps talking, with word times from whisper.cpp's DTW alignment. At stop, only the last phrase is left. If the model is not downloaded yet, or the live worker fails, the WAV is transcribed after the session instead.
+- or **Groq's Whisper API** with the user's own key, if configured, after the session stops.
 
 Both return words with start/end timestamps. A "words to recognise" list, plus the active project's glossary, is passed as Whisper's initial prompt to spell proper nouns right. No LLM rewrites the text: the agent receives the raw transcript and the skill tells it to ignore hesitations.
 

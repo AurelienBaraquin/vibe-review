@@ -40,6 +40,8 @@ const textInput = document.getElementById("text-input") as HTMLInputElement;
 
 const base = document.createElement("canvas"); // the frozen screen, untouched
 let info: FreezeInfo;
+/** Set once the frozen image is shown; clicks before that are ignored. */
+let ready = false;
 let unit = 1; // line width unit, follows display scale
 let tool: Tool | "blur" = "pen";
 const ops: Op[] = [];
@@ -247,7 +249,7 @@ textInput.addEventListener("blur", () => closeTextInput(true));
 // --- Pointer ---------------------------------------------------------------
 
 view.addEventListener("pointerdown", (e) => {
-  if (finishing || e.button !== 0) return;
+  if (!ready || finishing || e.button !== 0) return;
   const p = toImage(e);
   if (info.mode === "region") {
     region = [p, p];
@@ -428,6 +430,7 @@ async function init() {
   else toolbar.hidden = false;
   selectTool("pen");
   redraw();
+  ready = true;
   if (info.selftest) await (info.mode === "region" ? selftestRegion() : selftest());
 }
 

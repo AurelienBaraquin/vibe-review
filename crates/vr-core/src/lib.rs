@@ -4,10 +4,12 @@
 //! - [`align`]: places markers such as `[capture_01]` at the right word.
 //! - [`bundle`]: `review.md` + `meta.json` (SPEC §6).
 //! - [`audio`]: mono mixdown and resampling to 16 kHz.
+//! - [`segment`]: cuts the live audio into phrases at the pauses.
 
 pub mod align;
 pub mod audio;
 pub mod bundle;
+pub mod segment;
 
 use serde::{Deserialize, Serialize};
 
