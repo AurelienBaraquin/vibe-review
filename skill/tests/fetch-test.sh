@@ -9,7 +9,16 @@ here=$(cd "$(dirname "$0")" && pwd)
 fetch="$here/../vibe-review/scripts/fetch.sh"
 tmp=$(mktemp -d)
 server=
-trap 'st=$?; if [ -n "$server" ]; then kill "$server"; wait "$server"; fi 2>/dev/null; rm -rf "$tmp"; exit $st' EXIT
+cleanup() {
+  status=$?
+  if [ -n "$server" ]; then
+    kill "$server" 2>/dev/null
+    wait "$server" 2>/dev/null
+  fi
+  rm -rf "$tmp"
+  exit "$status"
+}
+trap cleanup EXIT
 
 id=2026-01-01T00-00-00_abcd
 rev="$tmp/reviews/$id"
