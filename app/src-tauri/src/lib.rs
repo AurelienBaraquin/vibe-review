@@ -4,6 +4,7 @@ mod audio;
 mod browser;
 mod capture;
 mod clock;
+mod history;
 mod live;
 mod models;
 mod mouse;
@@ -455,7 +456,13 @@ pub fn run() {
             preview::preview_discard,
             pill::pill_info,
             pill::set_pill_expanded,
-            pill::pill_hit_box
+            pill::pill_hit_box,
+            history::list_reviews,
+            history::resend_review,
+            history::open_review_folder,
+            history::export_review,
+            history::delete_review,
+            history::import_review
         ])
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())

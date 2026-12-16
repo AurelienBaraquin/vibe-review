@@ -83,7 +83,7 @@ IDs are referenced by the plan, commits and docs. Phase = target phase in the pl
 | EXP-04 | Remote sources: temporary branch of the project's repo (cloud agents), Cloudflare Quick Tunnel link (SSH, containers); other tunnel providers later | 3 |
 | EXP-05 | End-to-end encryption, random token, single file served, auto-close after download or 15 min | 3 |
 | EXP-06 | Optional preview before sending: edit transcript, remove captures | 2 |
-| EXP-07 | Export / import a `.vibereview` file (for testers sending reviews to a developer) | 3 |
+| EXP-07 | Export / import a `.vibereview` file (for testers sending reviews to a developer): first line `vibereview1 <key> <sha256>`, then the sealed review | 3 |
 | EXP-08 | Local history of reviews, re-send an old one | 3 |
 
 ### 5.5 Agent side (AGT)

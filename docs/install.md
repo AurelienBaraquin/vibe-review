@@ -68,6 +68,10 @@ Turn on **Agent runs elsewhere** (Settings → Remote agents, or the tray menu).
 
 The agent side needs `tar` and `openssl` (or Node). Install the skill there too (in the repo for cloud sessions: `.claude/skills/vibe-review`). Without the skill, the second line of the pasted text works on its own.
 
+### Past reviews and review files
+
+Settings → **Reviews** lists your reviews: **Copy command** again (an expired link or branch is made again), open the **Folder**, **Export** a `.vibereview` file (saved in Downloads) or **Delete**. A tester can record a review and send you the `.vibereview` file: **Import** it there, or paste `/vibe-review <path to the file>` to your agent.
+
 ### Settings
 
 | Setting | What it changes |

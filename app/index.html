@@ -109,6 +109,16 @@
         </div>
       </form>
 
+      <section id="reviews">
+        <h2>Reviews</h2>
+        <p class="hint">Copy a command again (with the current remote settings), export a <code>.vibereview</code> file to send a review to someone, or import one you received.</p>
+        <div class="actions">
+          <label class="button">Import a .vibereview… <input id="import" type="file" accept=".vibereview" hidden /></label>
+          <span id="reviews-status"></span>
+        </div>
+        <table id="review-list"></table>
+      </section>
+
       <details>
         <summary>Log</summary>
         <section id="log"></section>

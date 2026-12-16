@@ -123,13 +123,35 @@ pub fn pack(dir: &Path, id: &str) -> io::Result<Vec<u8>> {
     tar.into_inner()?.finish()
 }
 
-/// Unpacks a `tar.gz` made by [`pack`] into `dest` (refuses paths leaving it).
+/// Unpacks a `tar.gz` made by [`pack`] into `dest`: regular files and
+/// folders only, refusing absolute paths and `..`.
 pub fn unpack(tar_gz: &[u8], dest: &Path) -> io::Result<()> {
+    use std::path::Component;
     let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(tar_gz));
     for entry in archive.entries()? {
         let mut entry = entry?;
-        // `unpack_in` skips entries with `..` or absolute paths.
-        entry.unpack_in(dest)?;
+        let path = entry.path()?.into_owned();
+        if path
+            .components()
+            .any(|c| !matches!(c, Component::Normal(_) | Component::CurDir))
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("unsafe path in review: {}", path.display()),
+            ));
+        }
+        let target = dest.join(&path);
+        match entry.header().entry_type() {
+            tar::EntryType::Directory => std::fs::create_dir_all(&target)?,
+            tar::EntryType::Regular => {
+                if let Some(parent) = target.parent() {
+                    std::fs::create_dir_all(parent)?;
+                }
+                let mut file = std::fs::File::create(&target)?;
+                io::copy(&mut entry, &mut file)?;
+            }
+            _ => {} // Links and others are never written by `pack`.
+        }
     }
     Ok(())
 }
@@ -148,6 +170,53 @@ pub fn open(sealed: &[u8], key: &str, sha256: &str) -> Result<Vec<u8>, OpenError
         return Err(OpenError::HashMismatch);
     }
     decrypt(sealed, key)
+}
+
+/// First line of a `.vibereview` export (SPEC EXP-07).
+const EXPORT_MAGIC: &str = "vibereview1";
+
+/// A `.vibereview` file: `vibereview1 <key> <sha256>\n` then the sealed bytes.
+/// The key travels with the file: an export is meant to be shared as is
+/// (a tester sending a review to a developer), the encryption only keeps the
+/// carrier (mail, chat) from previewing it.
+pub fn export_file(sealed: &Sealed) -> Vec<u8> {
+    let mut out = format!("{EXPORT_MAGIC} {} {}\n", sealed.key, sealed.sha256).into_bytes();
+    out.extend_from_slice(&sealed.bytes);
+    out
+}
+
+/// Checks and opens a `.vibereview` file; returns the `tar.gz`.
+pub fn open_export(file: &[u8]) -> Result<Vec<u8>, OpenError> {
+    let end = file
+        .iter()
+        .take(256)
+        .position(|&b| b == b'\n')
+        .ok_or(OpenError::Undecryptable)?;
+    let head = std::str::from_utf8(&file[..end]).map_err(|_| OpenError::Undecryptable)?;
+    let mut parts = head.split(' ');
+    let (Some(EXPORT_MAGIC), Some(key), Some(sum), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return Err(OpenError::Undecryptable);
+    };
+    open(&file[end + 1..], key, sum)
+}
+
+/// Name of the review folder inside a `tar.gz` made by [`pack`].
+pub fn packed_id(tar_gz: &[u8]) -> io::Result<String> {
+    let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(tar_gz));
+    let first = archive
+        .entries()?
+        .next()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "empty review"))??;
+    let path = first.path()?.into_owned();
+    match path.components().next() {
+        Some(std::path::Component::Normal(id)) => Ok(id.to_string_lossy().into_owned()),
+        _ => Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "bad review archive",
+        )),
+    }
 }
 
 /// Reads a whole file.
@@ -238,6 +307,43 @@ mod tests {
         assert!(!out.join("audio.wav").exists(), "audio must stay local");
         let _ = std::fs::remove_dir_all(src);
         let _ = std::fs::remove_dir_all(dest);
+    }
+
+    #[test]
+    fn unpack_refuses_paths_leaving_the_folder() {
+        let mut tar = tar::Builder::new(flate2::write::GzEncoder::new(
+            Vec::new(),
+            flate2::Compression::default(),
+        ));
+        let mut header = tar::Header::new_gnu();
+        header.set_size(1);
+        header.set_entry_type(tar::EntryType::Regular);
+        // Bypass the builder's own path checks to forge a hostile entry.
+        header.as_gnu_mut().unwrap().name[..9].copy_from_slice(b"../evil.t");
+        header.set_cksum();
+        tar.append(&header, &b"x"[..]).unwrap();
+        let tar_gz = tar.into_inner().unwrap().finish().unwrap();
+        let dest = temp_dir("evil");
+        assert!(unpack(&tar_gz, &dest).is_err());
+        assert!(!dest.parent().unwrap().join("evil.t").exists());
+        let _ = std::fs::remove_dir_all(dest);
+    }
+
+    #[test]
+    fn export_round_trip() {
+        let src = temp_dir("export");
+        sample_review(&src);
+        let sealed = seal_dir(&src, "2026-12-16T10-00-00_ef01").unwrap();
+        let file = export_file(&sealed);
+        assert!(file.starts_with(b"vibereview1 "));
+        assert_eq!(file.iter().position(|&b| b == b'\n'), Some(120));
+        let tar_gz = open_export(&file).unwrap();
+        assert_eq!(packed_id(&tar_gz).unwrap(), "2026-12-16T10-00-00_ef01");
+        let mut changed = file.clone();
+        *changed.last_mut().unwrap() ^= 1;
+        assert_eq!(open_export(&changed), Err(OpenError::HashMismatch));
+        assert_eq!(open_export(b"PNG..."), Err(OpenError::Undecryptable));
+        let _ = std::fs::remove_dir_all(src);
     }
 
     /// Interop with the real `openssl` binary (CI Linux; skipped when absent).

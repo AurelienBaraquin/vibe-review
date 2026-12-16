@@ -47,8 +47,8 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 | Agent runs elsewhere (EXP-03) | Setting (also in the tray menu): the command also carries remote sources; the agent uses the first that works. | 3 | ✅ |
 | Preview (EXP-06) | Setting "Preview before sending": a window shows the transcript (editable) and every capture; remove what should not be sent, then copy the command. Off by default. | 2 | ✅ |
 | Remote delivery (EXP-04/05) | The review is encrypted (the key is only in what you paste; audio never leaves). **Cloud agents**: give the project its repo in Settings (`My game (me/my-game): words`); the review goes to a temporary branch `vibe-review/…`, deleted after a day. **SSH / containers**: a private Cloudflare link, prepared when you start, closed after the download or 15 min. Tray: "Close the private link". | 3 | ✅ |
-| Review files (EXP-07) | Export a `.vibereview` file: a tester or client can send you a review by Discord or email. | 3 | 📝 |
-| History (EXP-08) | Find and re-send past reviews. | 3 | 📝 |
+| Review files (EXP-07) | Settings → Reviews → Export writes `<id>.vibereview` in Downloads: a tester or client can send it by Discord or email. Import it (same section) or give its path to the agent: `/vibe-review C:\…\file.vibereview`. | 3 | ✅ |
+| History (EXP-08) | Settings → Reviews lists past reviews: copy the command again (with the current remote settings), open the folder, export, delete. | 3 | ✅ |
 
 ## On the agent side
 

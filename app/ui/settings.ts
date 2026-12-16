@@ -209,6 +209,103 @@ listen<string>("vr://log", (event) => {
   log.textContent = `${new Date().toLocaleTimeString()}  ${event.payload}\n` + log.textContent;
 });
 
+// ---- Reviews (history, export, import) -----------------------------------
+
+type ReviewInfo = {
+  id: string;
+  created: string;
+  duration_s: number;
+  project: string | null;
+  captures: number;
+  replays: number;
+  notes: number;
+  words: number;
+};
+
+const reviewsStatus = $<HTMLSpanElement>("reviews-status");
+
+function say(text: string, ok = true) {
+  reviewsStatus.textContent = text;
+  reviewsStatus.className = ok ? "ok" : "error";
+}
+
+function button(label: string, action: () => Promise<unknown>): HTMLButtonElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      await action();
+    } catch (err) {
+      say(String(err), false);
+    } finally {
+      b.disabled = false;
+    }
+  });
+  return b;
+}
+
+async function loadReviews() {
+  const list = await invoke<ReviewInfo[]>("list_reviews");
+  const table = $<HTMLTableElement>("review-list");
+  table.replaceChildren(
+    ...list.map((r) => {
+      const row = table.insertRow();
+      const minutes = Math.floor(r.duration_s / 60);
+      const seconds = Math.round(r.duration_s % 60);
+      const parts = [
+        `${minutes}:${String(seconds).padStart(2, "0")}`,
+        `${r.captures} capture${r.captures === 1 ? "" : "s"}`,
+        r.replays ? `${r.replays} replay${r.replays === 1 ? "" : "s"}` : "",
+        r.notes ? `${r.notes} note${r.notes === 1 ? "" : "s"}` : "",
+      ].filter(Boolean);
+      const info = row.insertCell();
+      info.innerHTML = `<strong></strong><br><span class="muted"></span>`;
+      info.querySelector("strong")!.textContent = r.created + (r.project ? ` · ${r.project}` : "");
+      info.querySelector("span")!.textContent = parts.join(" · ");
+      row.insertCell().append(
+        button("Copy command", async () => {
+          say("Preparing…");
+          await invoke("resend_review", { id: r.id });
+          say("Command copied — paste it in your agent");
+        }),
+        button("Folder", () => invoke("open_review_folder", { id: r.id })),
+        button("Export", async () => {
+          const path = await invoke<string>("export_review", { id: r.id });
+          say(`Saved ${path}`);
+        }),
+        button("Delete", async () => {
+          if (confirm(`Delete the review of ${r.created}? This cannot be undone.`)) {
+            await invoke("delete_review", { id: r.id });
+          }
+        }),
+      );
+      return row;
+    }),
+  );
+  if (list.length === 0) {
+    table.insertRow().insertCell().textContent = "No reviews yet.";
+  }
+}
+
+$<HTMLInputElement>("import").addEventListener("change", async (e) => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  try {
+    say("Importing…");
+    await invoke("import_review", new Uint8Array(await file.arrayBuffer()));
+    say("Imported — command copied, paste it in your agent");
+  } catch (err) {
+    say(String(err), false);
+  }
+});
+
+listen("vr://reviews-changed", () => loadReviews());
+loadReviews().catch((err) => say(String(err), false));
+
 load().catch((err) => {
   status.textContent = String(err);
   status.className = "error";

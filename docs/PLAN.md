@@ -99,8 +99,8 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P3.14 Git branch transport for cloud agents: sealed review pushed to `vibe-review/<id>` of the project's repo, deleted after 24 h (EXP-04, ADR 0010)
 - [x] P3.5 Skill remote fetch: local / git / link / export sources, curl or wget or node, openssl or node (AGT-01)
 - [x] P3.6 Self-contained pasted text for agents without skills (AGT-04)
-- [ ] P3.7 `.vibereview` export / import (EXP-07)
-- [ ] P3.8 Review history (EXP-08)
+- [x] P3.7 `.vibereview` export / import (EXP-07)
+- [x] P3.8 Review history (EXP-08)
 - [ ] P3.9 Follow-up checklist written by the agent (AGT-03)
 - [ ] P3.10 One-command skill install, global or per repo; verify support in Claude Code, Codex, Cursor (AGT-05)
 - [ ] P3.11 Release v0.3.0 — only on the maintainer's explicit request

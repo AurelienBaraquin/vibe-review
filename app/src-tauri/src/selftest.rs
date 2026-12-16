@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use tauri::{AppHandle, Manager};
 
-use crate::{log, note, overlay, preview, replay, session};
+use crate::{history, log, note, overlay, preview, replay, session};
 
 fn wait(s: f64) {
     std::thread::sleep(Duration::from_secs_f64(s));
@@ -75,5 +75,26 @@ pub fn run(app: AppHandle) {
             &app,
             format!("Self-test preview (window shown: {shown}): {result:?}"),
         );
+
+        // History: export the review, delete it, import it back.
+        let history = (|| -> Result<String, String> {
+            let list = history::list_reviews(app.clone())?;
+            let newest = list.first().ok_or("empty history")?;
+            let id = newest.id().to_string();
+            let file =
+                tauri::async_runtime::block_on(history::export_to_downloads(&app, id.clone()))?;
+            let bytes = std::fs::read(&file).map_err(|e| e.to_string())?;
+            history::delete_review(app.clone(), id.clone())?;
+            let command =
+                tauri::async_runtime::block_on(history::import_bytes(app.clone(), bytes))?;
+            let _ = std::fs::remove_file(&file);
+            let back = history::list_reviews(app.clone())?;
+            let found = back.iter().any(|r| r.id() == id);
+            Ok(format!(
+                "{} reviews, re-imported: {found}, {command}",
+                back.len()
+            ))
+        })();
+        log(&app, format!("Self-test history: {history:?}"));
     });
 }

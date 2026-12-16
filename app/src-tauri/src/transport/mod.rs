@@ -89,6 +89,7 @@ pub fn deliver(app: &AppHandle, dir: &Path) -> Result<String, String> {
         offer_remotely(app, dir, &mut sources, repo.as_deref(), tunnel_on)?;
     }
     let command = sources.command(fallback);
+    let _ = tauri::Emitter::emit(app, "vr://reviews-changed", ());
     app.clipboard()
         .write_text(command.clone())
         .map_err(|e| format!("Clipboard: {e}"))?;

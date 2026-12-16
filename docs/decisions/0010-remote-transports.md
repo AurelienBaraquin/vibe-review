@@ -7,7 +7,7 @@ The sealed review (ADR 0009) must reach agents that cannot read the user's disk,
 
 Findings on 2026-12-16:
 - **Claude Code on the web**: the default network level allows package registries and GitHub only; tunnel domains are blocked. But git to the session's own repo always works, through a GitHub proxy, at any network level.
-- **Cloudflare Quick Tunnel**: fast and free, no account. But new `*.trycloudflare.com` names currently take minutes to appear in DNS (cloudflared issue #1835): on this machine, still NXDOMAIN after 3 minutes, even on 1.1.1.1.
+- **Cloudflare Quick Tunnel**: fast and free, no account: 9 MB in 5 s once reachable. But new `*.trycloudflare.com` names currently take minutes to appear in DNS (cloudflared issue #1835): measured here, 13.5 minutes before the name resolved (NXDOMAIN even from Cloudflare's own name servers until then).
 - **localhost.run** (`ssh -R`, built into Windows): link in 3 s, but the free tier is throttled to about 1 KB/s (93 KB of 9 MB in 90 s). A review with a replay weighs several MB.
 - **Pinggy, Serveo**: need a password or an ssh key; not usable without setup.
 
@@ -19,5 +19,5 @@ Findings on 2026-12-16:
 
 ## Consequences
 - Pushing to the user's repo is visible to collaborators for a day (encrypted, unreadable without the pasted key). It needs git and push rights.
-- Short reviews (under a minute) may end before the link is reachable; the fetch script waits, and the git branch does not have this problem.
+- While the Cloudflare DNS delay lasts, the link only helps for reviews longer than the delay (or agents that fetch later): the fetch script waits about 4 minutes, then says so. The git branch has no such delay and is the reliable route, for cloud agents and for SSH agents working in a clone of the repo.
 - Other providers (bore, ngrok, Tailscale Funnel, plain `ssh -R` to the agent's machine) stay possible later behind the same command format.
