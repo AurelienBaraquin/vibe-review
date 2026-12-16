@@ -9,13 +9,21 @@ The user reviewed your work by **talking** while using the app. At precise momen
 
 ## 1. Fetch the review
 
-Run the fetch script from this skill's directory with the source the user gave (a path for now):
+The command can hold several sources, tried in order, then `k=` and `h=` (key and SHA-256 of an encrypted review), for example:
 
-```sh
-sh <this skill's directory>/scripts/fetch.sh "<source>"
+```
+/vibe-review C:\Users\me\AppData\Local\dev.vibereview.app\reviews\<id> git:vibe-review/<id> https://<name>.trycloudflare.com/<token> k=<key> h=<sha256>
 ```
 
-It copies the review into `./.vibe-review/<id>/` (git-ignored) and prints `review.md`. If the script cannot run, read `<source>/review.md` directly and open the files from `<source>/captures/` and `<source>/replays/`.
+Run the fetch script from this skill's directory with **every** part after `/vibe-review`, each one in single quotes (Windows paths contain backslashes):
+
+```sh
+sh <this skill's directory>/scripts/fetch.sh '<part 1>' '<part 2>' ... 'k=<key>' 'h=<sha256>'
+```
+
+It takes the first source that works (folder on this machine or WSL, branch of the repo's `origin`, download link, `.vibereview` file), checks the hash, decrypts, copies the review into `./.vibe-review/<id>/` (git-ignored) and prints `review.md`. It needs `tar`, and `openssl` or `node` for encrypted reviews.
+
+If it fails, show the user its message (an expired link, a branch from another repo…) instead of guessing. Without the script, a plain folder path can be read directly: `<source>/review.md`, `<source>/captures/`, `<source>/replays/`.
 
 ## 2. Read it correctly
 
