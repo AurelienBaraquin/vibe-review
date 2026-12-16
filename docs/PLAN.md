@@ -91,7 +91,7 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 
 **Goal**: works with agents over SSH and in the cloud, and with other people; then go public.
 
-- [ ] P3.1 Encryption of the bundle, openssl-compatible, with SHA-256 check; ADR (EXP-05)
+- [x] P3.1 Encryption of the bundle, openssl-compatible, with SHA-256 check; ADR (EXP-05)
 - [ ] P3.2 One-shot local file server with random token and auto-close (EXP-05)
 - [ ] P3.3 Tunnel providers: Cloudflare Quick Tunnel (auto-download `cloudflared`), bore, localhost.run, ngrok, Tailscale Funnel, `ssh -R` (EXP-04)
 - [ ] P3.4 Automatic transport choice with manual override (EXP-03)

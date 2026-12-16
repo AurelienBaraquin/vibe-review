@@ -5,10 +5,12 @@
 //! - [`bundle`]: `review.md` + `meta.json` (SPEC §6).
 //! - [`audio`]: mono mixdown and resampling to 16 kHz.
 //! - [`segment`]: cuts the live audio into phrases at the pauses.
+//! - [`seal`]: encrypted single-file bundles for remote agents.
 
 pub mod align;
 pub mod audio;
 pub mod bundle;
+pub mod seal;
 pub mod segment;
 
 use serde::{Deserialize, Serialize};
