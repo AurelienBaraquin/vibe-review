@@ -304,6 +304,18 @@ $<HTMLInputElement>("import").addEventListener("change", async (e) => {
 });
 
 listen("vr://reviews-changed", () => loadReviews());
+
+$<HTMLButtonElement>("install-skill").addEventListener("click", async () => {
+  const status = $<HTMLSpanElement>("skill-status");
+  try {
+    const dirs = await invoke<string[]>("install_skill");
+    status.textContent = `Installed in ${dirs.join(" and ")}`;
+    status.className = "ok";
+  } catch (err) {
+    status.textContent = String(err);
+    status.className = "error";
+  }
+});
 loadReviews().catch((err) => say(String(err), false));
 
 load().catch((err) => {

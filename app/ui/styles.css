@@ -137,3 +137,9 @@ label.button {
 #reviews-status.error {
   color: #d64545;
 }
+#skill-status.ok {
+  color: #2e9e5b;
+}
+#skill-status.error {
+  color: #d64545;
+}

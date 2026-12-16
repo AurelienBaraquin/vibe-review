@@ -22,6 +22,7 @@ Vibe Review is a free, open-source desktop app that lets a developer review what
 | `scripts/win-dev.cmd` | Runs a command in the Windows build environment (MSVC + libclang) |
 | `.cargo/config.toml` | whisper.cpp build flags (AVX2, optimisation) |
 | `skill/vibe-review/` | The `/vibe-review` skill: `SKILL.md` + `scripts/fetch.sh` (POSIX sh: Git Bash, WSL, Linux, macOS; sources: local path, `git:` branch, link, `.vibereview`) |
+| `skill/install.sh`, `skill/install.ps1` | One-command skill install (global, or `--repo` for cloud sessions); the app also embeds the skill (`app/src-tauri/src/skill.rs`) |
 | `skill/tests/fetch-test.sh` | End-to-end tests of the fetch script (run by CI): `sh skill/tests/fetch-test.sh <seal command>` with `cargo run -q -p vr-core --example seal --` |
 
 Update this table when the layout changes.

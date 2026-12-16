@@ -55,9 +55,9 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 | Feature | What it does | Phase | Status |
 |---|---|---|---|
 | `/vibe-review` skill (AGT-01/02) | Fetches the review and teaches the agent how to read it: markers, cursor ring, numbered drawings with their boxes, replays, notes. Install: [install.md](install.md#2-the-skill-where-the-agent-runs). | 1 | ✅ |
-| Follow-up checklist (AGT-03) | The agent lists each point with a status; your next review can confirm them. | 3 | 📝 |
+| Follow-up checklist (AGT-03) | The agent writes `.vibe-review/<id>/checklist.md` (done / needs clarification / skipped); the next fetch prints the open points so the agent checks them against your new review. | 3 | ✅ |
 | Works without skills (AGT-04) | With remote sources, a second line gives a `curl … \| sh` command that fetches the review without the skill (setting, on by default). | 3 | ✅ |
-| One-command install (AGT-05) | Install the skill globally or in a repo (for cloud sessions). | 3 | 📝 |
+| One-command install (AGT-05) | Button in Settings for this computer; `install.sh` (global or `--repo`, for cloud sessions) and `install.ps1` elsewhere. Claude Code, Cursor, Codex folders. | 3 | ✅ |
 
 ## Later
 

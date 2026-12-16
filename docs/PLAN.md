@@ -101,8 +101,8 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P3.6 Self-contained pasted text for agents without skills (AGT-04)
 - [x] P3.7 `.vibereview` export / import (EXP-07)
 - [x] P3.8 Review history (EXP-08)
-- [ ] P3.9 Follow-up checklist written by the agent (AGT-03)
-- [ ] P3.10 One-command skill install, global or per repo; verify support in Claude Code, Codex, Cursor (AGT-05)
+- [x] P3.9 Follow-up checklist written by the agent (AGT-03)
+- [x] P3.10 One-command skill install, global or per repo, plus an in-app button; folders per the Claude Code, Codex and Cursor docs (AGT-05). Hands-on check in Codex and Cursor still to do by the maintainer
 - [ ] P3.11 Release v0.3.0 — only on the maintainer's explicit request
 - [ ] P3.12 Public launch (only on the maintainer's explicit request): 30 s demo video, README polish, posts (GitHub, Reddit, Hacker News, Discords, Hugging Face)
 - [ ] P3.13 **Documentation coherence checkpoint**

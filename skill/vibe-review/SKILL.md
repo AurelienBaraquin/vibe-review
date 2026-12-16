@@ -55,3 +55,17 @@ If it fails, show the user its message (an expired link, a branch from another r
 1. Write a short numbered list of the points you understood (one per request or bug), each with its captures and marks (`capture_02 #1`).
 2. If a point is ambiguous, ask about it instead of guessing. If the changes are large or risky, show the list and ask before editing.
 3. Fix the points, then report what you changed per point.
+
+## 4. Leave a checklist
+
+Write `.vibe-review/<id>/checklist.md`, one line per point, and show it to the user:
+
+```markdown
+# Review <id>
+
+- [x] 1. Settings button too small (capture_02 #1) — done: 24 px → 40 px in SettingsPanel.tsx
+- [ ] 2. Tree position (capture_03 #2) — needs clarification: left or right of the path?
+- [ ] 3. Rewrite the save system — skipped: too large, proposed a plan instead
+```
+
+`[x]` = done; `[ ]` + "needs clarification" or "skipped" with the reason. When the fetch script prints **open points from the previous review**, check whether the new review answers or confirms them, and say so in your list.

@@ -214,5 +214,16 @@ fi
 echo "Vibe Review copied to $dest"
 echo "Images: $dest/captures/"
 [ -d "$dest/replays" ] && echo "Replays: $dest/replays/"
+# Open points left by the agent after the previous review (SKILL.md section 4).
+prev=
+for d in .vibe-review/*/; do
+  d=${d%/}
+  [ "$d" = "$dest" ] && continue
+  [ -f "$d/checklist.md" ] && prev=$d
+done
+if [ -n "$prev" ] && grep -q '^- \[ \]' "$prev/checklist.md"; then
+  echo "Open points from the previous review ($(basename "$prev")):"
+  grep '^- \[ \]' "$prev/checklist.md"
+fi
 echo "----------------------------------------------------------------"
 cat "$dest/review.md"

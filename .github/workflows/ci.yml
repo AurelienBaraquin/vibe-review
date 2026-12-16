@@ -31,11 +31,19 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: shellcheck
-        run: shellcheck skill/vibe-review/scripts/fetch.sh skill/tests/fetch-test.sh
+        run: shellcheck skill/vibe-review/scripts/fetch.sh skill/tests/fetch-test.sh skill/install.sh
       - name: fetch tests (local, git, http, export, piped)
         run: |
           cargo build -q -p vr-core --example seal
           sh skill/tests/fetch-test.sh "$PWD/target/debug/examples/seal"
+      - name: install script (global and --repo)
+        run: |
+          mkdir -p /tmp/h/.codex /tmp/r && git -C /tmp/r init -q
+          HOME=/tmp/h sh skill/install.sh
+          (cd /tmp/r && sh "$GITHUB_WORKSPACE/skill/install.sh" --repo)
+          test -f /tmp/h/.claude/skills/vibe-review/scripts/fetch.sh
+          test -f /tmp/h/.codex/skills/vibe-review/SKILL.md
+          test -f /tmp/r/.agents/skills/vibe-review/SKILL.md
 
   app:
     name: app (Windows)

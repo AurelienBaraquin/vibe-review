@@ -103,6 +103,15 @@
           <label class="check"><input id="skill_fallback" type="checkbox" /> Add a line for agents without the Vibe Review skill</label>
         </fieldset>
 
+        <fieldset>
+          <legend>Agent skill</legend>
+          <div class="actions">
+            <button id="install-skill" type="button">Install the skill on this computer</button>
+            <span id="skill-status"></span>
+          </div>
+          <p class="hint">For Claude Code (also read by Cursor) and Codex when installed. Elsewhere (WSL, SSH, a repo for cloud sessions): <code>curl -fsSL https://raw.githubusercontent.com/AurelienBaraquin/vibe-review/main/skill/install.sh | sh</code>, add <code>-s -- --repo</code> inside a repo.</p>
+        </fieldset>
+
         <div class="actions">
           <span class="muted">Changes are saved automatically.</span>
           <span id="status"></span>

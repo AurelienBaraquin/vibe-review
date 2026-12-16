@@ -87,6 +87,17 @@ p=$(project piped)
 (cd "$p" && sh -s -- "http://127.0.0.1:$port/review.vr" "k=$key" "h=$sum" <"$fetch" >/dev/null)
 check "piped to sh -s" "$p"
 
+# 7. Open points of an earlier review are shown.
+p=$(project followup)
+mkdir -p "$p/.vibe-review/2025-12-31T00-00-00_old"
+printf '# Review old\n\n- [x] 1. done thing\n- [ ] 2. Tree position — needs clarification\n' \
+  >"$p/.vibe-review/2025-12-31T00-00-00_old/checklist.md"
+out=$(cd "$p" && sh "$fetch" "$rev")
+echo "$out" | grep -q "Open points from the previous review" || { echo "FAIL followup: not shown"; exit 1; }
+echo "$out" | grep -q "Tree position" || { echo "FAIL followup: point missing"; exit 1; }
+echo "$out" | grep -q "done thing" && { echo "FAIL followup: done point shown"; exit 1; }
+check "open points of the previous review" "$p"
+
 kill "$server" 2>/dev/null || true
 wait "$server" 2>/dev/null || true
 server=

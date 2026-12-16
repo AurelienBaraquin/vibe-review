@@ -16,6 +16,7 @@ mod replay;
 mod selftest;
 mod session;
 mod settings;
+mod skill;
 mod transcribe;
 mod transport;
 
@@ -462,7 +463,8 @@ pub fn run() {
             history::open_review_folder,
             history::export_review,
             history::delete_review,
-            history::import_review
+            history::import_review,
+            skill::install_skill
         ])
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())

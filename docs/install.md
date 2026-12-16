@@ -31,18 +31,24 @@ The app has no main window: it lives in the **tray** (next to the clock, maybe b
 
 ## 2. The skill (where the agent runs)
 
-The skill is the folder [`skill/vibe-review`](../skill/vibe-review). Its script is plain POSIX `sh`: Git Bash on Windows, WSL, Linux, macOS.
+The skill is the folder [`skill/vibe-review`](../skill/vibe-review): `SKILL.md` and a plain POSIX `sh` script (Git Bash on Windows, WSL, Linux, macOS).
 
-**Claude Code**: copy the folder into your skills.
+- **On this computer**: Settings → Agent skill → **Install the skill on this computer**. It goes to `~/.claude/skills` (Claude Code; Cursor reads it too) and `~/.codex/skills` if Codex is installed.
+- **WSL, a server you reach over SSH, Linux, macOS**:
 
-```sh
-# Windows (Git Bash) or WSL / Linux / macOS
-mkdir -p ~/.claude/skills && cp -r skill/vibe-review ~/.claude/skills/
-```
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/AurelienBaraquin/vibe-review/main/skill/install.sh | sh
+  ```
 
-In WSL, `~` is your Linux home: run the command from WSL too if you use Claude Code there.
+- **In a repository** (so cloud sessions such as Claude Code on the web have it): run this at the repo root, then commit the two folders it creates (`.claude/skills` for Claude Code and Cursor, `.agents/skills` for Codex):
 
-**Other agents** (Codex, Cursor…): put the folder wherever your agent loads skills, or skip it. The pasted command `/vibe-review <path>` is a path to a folder with `review.md` and images; any agent can be asked to read it.
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/AurelienBaraquin/vibe-review/main/skill/install.sh | sh -s -- --repo
+  ```
+
+- **Windows PowerShell**: `irm https://raw.githubusercontent.com/AurelienBaraquin/vibe-review/main/skill/install.ps1 | iex`.
+
+Other agents: skip the skill. The pasted command is a path to a folder with `review.md` and images, and with remote sources it carries a second line that works without any skill.
 
 ## 3. Use it
 

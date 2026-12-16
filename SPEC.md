@@ -92,7 +92,7 @@ IDs are referenced by the plan, commits and docs. Phase = target phase in the pl
 |---|---|---|
 | AGT-01 | Skill fetch script: local path, URL (download + decrypt + verify), or `.vibereview` file → `.vibe-review/<id>/`, added to `.gitignore` | 1 / 3 |
 | AGT-02 | Reading instructions: markers, annotations, coordinates, context; ask before large changes | 1 |
-| AGT-03 | Review follow-up: agent writes a checklist of points with status (done / needs clarification / skipped) for the next review | 3 |
+| AGT-03 | Review follow-up: agent writes `.vibe-review/<id>/checklist.md` (done / needs clarification / skipped); the next fetch prints its open points | 3 |
 | AGT-04 | Self-contained fallback: the pasted text also works for agents without skill support | 3 |
 | AGT-05 | One-command skill install, global or per repo (for cloud sessions) | 1 (manual) / 3 |
 
