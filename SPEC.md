@@ -197,7 +197,7 @@ The command copied to the clipboard is:
 
 ## 9. Open questions
 
-- Reliability of free tunnels over time → keep several providers.
+- Reliability of free tunnels over time → on 2026-12-16 Cloudflare quick tunnel names took 13.5 min to reach DNS and localhost.run was throttled to ~1 KB/s (ADR 0010); the git branch is the dependable route, more providers later (P3.3b).
 - Local Whisper speed on modest CPUs → measure in phase 0.
 - Drawing over exclusive-fullscreen games → fall back to a separate window.
 - Code signing costs money (Windows SmartScreen, macOS notarization) → look at free OSS signing programs; otherwise document the warnings.

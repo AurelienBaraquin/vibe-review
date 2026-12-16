@@ -25,10 +25,11 @@ The rule behind this split: **everything that needs a screen, a mic or a keyboar
 |---|---|
 | Shell & UI | `app/src-tauri/src/lib.rs` (tray, project menu, hotkeys, commands), `mouse.rs` (side buttons hook), `app/ui/` (settings, pill, overlay, note, preview pages) |
 | Capture | `session.rs` (state), `clock.rs` (session clock with pause), `audio.rs` (mic), `capture.rs` (screenshots, cursor ring, frozen screen), `browser.rs` (page address), `overlay.rs` (freeze & draw, region), `replay.rs` (frame ring buffer), `note.rs` (typed notes) |
-| Review | `preview.rs` (optional preview before sending), `selftest.rs` (dev self-test) |
-| Transcription | `transcribe.rs` (whisper.cpp, Groq), `models.rs` (download) |
-| Bundle | `crates/vr-core` (`align`, `bundle`, `audio` resampling) — pure, unit tested |
-| Skill | `skill/vibe-review/` |
+| Review | `preview.rs` (optional preview before sending), `history.rs` (past reviews, `.vibereview` export/import), `skill.rs` (installs the embedded skill), `selftest.rs` (dev self-test) |
+| Transcription | `transcribe.rs` (whisper.cpp, Groq), `live.rs` (phrase by phrase during the review), `models.rs` (download) |
+| Bundle | `crates/vr-core` (`align`, `bundle`, `audio` resampling, `segment`, `seal`) — pure, unit tested |
+| Transport | `transport/` (`mod.rs` command and sources, `git.rs` temporary branches, `tunnel.rs` + `cloudflared.rs` private link) |
+| Skill | `skill/vibe-review/`, `skill/install.sh`, `skill/install.ps1`, tests in `skill/tests/` |
 
 ## 1. Shell & UI
 
@@ -76,10 +77,10 @@ The link is prepared when the review starts, because new quick tunnel names can 
 
 ## 6. Skill
 
-A folder with `SKILL.md` and small fetch scripts, installed where the agent runs. On `/vibe-review <source>` it:
+`skill/vibe-review`: `SKILL.md` and `scripts/fetch.sh` (POSIX sh), installed where the agent runs: by the app's button (copy embedded in the binary, `skill.rs`), `skill/install.sh` (global or `--repo`) or `install.ps1`. On `/vibe-review <sources> [k= h=]` it:
 
-1. fetches the bundle (copy, download + decrypt + verify, or unpack a file) into `.vibe-review/<id>/` and makes sure that folder is git-ignored;
-2. tells the agent how to read markers, annotations, coordinates and context;
-3. asks the agent to produce a checklist of review points with a status, used by the next review.
+1. takes the first source that works (local folder, `git:` branch of `origin`, link retried for ~4 min, `.vibereview` file), checks the SHA-256, decrypts with `openssl` or Node, and copies the review into `.vibe-review/<id>/`, git-ignored;
+2. prints the open points of the previous review's checklist, then `review.md`;
+3. tells the agent how to read markers, annotations, coordinates and context, and to write `.vibe-review/<id>/checklist.md` (done / needs clarification / skipped).
 
-The pasted command also carries plain instructions, so agents without skill support can still follow it.
+With remote sources, the pasted text has a second line that runs the same script through `curl … | sh`, for agents without skill support. `skill/tests/fetch-test.sh` tests every source in CI.

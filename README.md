@@ -60,7 +60,7 @@ Full list, with status: [docs/features.md](docs/features.md).
 
 ## Install
 
-No release yet: build from source in a few commands. See [docs/install.md](docs/install.md) for the app, the skill and how to use it. The goal is one command for the app and one for the skill.
+No release yet: build the app from source in a few commands. The skill installs in one command (or one click in the app). See [docs/install.md](docs/install.md) for the app, the skill, remote agents and how to use it.
 
 ## Documentation
 

@@ -105,9 +105,10 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 - [x] P3.10 One-command skill install, global or per repo, plus an in-app button; folders per the Claude Code, Codex and Cursor docs (AGT-05). Hands-on check in Codex and Cursor still to do by the maintainer
 - [ ] P3.11 Release v0.3.0 — only on the maintainer's explicit request
 - [ ] P3.12 Public launch (only on the maintainer's explicit request): 30 s demo video, README polish, posts (GitHub, Reddit, Hacker News, Discords, Hugging Face)
-- [ ] P3.13 **Documentation coherence checkpoint**
+- [x] P3.13 **Documentation coherence checkpoint** (2026-12-16; P3.11 release and P3.12 launch wait for the maintainer)
 
 **Exit criterion**: a review recorded on Windows is fixed by an agent running over SSH and by a cloud agent, with no manual config beyond pasting.
+Status: to check by the maintainer. Tested so far: sealed transfer through a git branch (local bare repo) and through a live tunnel link; real Claude Code on the web and SSH sessions not yet. One-time setup: the project repo in Settings.
 
 ---
 
