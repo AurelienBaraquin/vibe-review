@@ -58,6 +58,16 @@ The bar at the top shows a list of all shortcuts during a review; click its arro
 
 Reviews are stored in `%LOCALAPPDATA%\dev.vibereview.app\reviews\`. The audio is deleted after transcription unless you tick "Keep the audio file".
 
+### Agent on another machine (SSH, container, cloud)
+
+Turn on **Agent runs elsewhere** (Settings → Remote agents, or the tray menu). The review is then encrypted, and the command you paste also says where to download it; the key is only in that command. Audio never leaves your computer.
+
+- **Cloud agents (Claude Code on the web…)**: they usually cannot open outside links, but they always reach their own repo. Give the active project its repo in Settings → Projects, e.g. `My game (me/my-game): Gobelin, SettingsPanel`. When you stop, the app pushes the encrypted review to a temporary branch `vibe-review/<id>` with your own git login (Git must be installed and able to push there; the first push may open a GitHub sign-in window). The app deletes those branches after a day.
+- **SSH, containers, any machine with internet**: the app opens a free Cloudflare link (no account) when you start the review; `cloudflared` is downloaded once (~55 MB) if it is not installed. The link closes after the download or 15 minutes; the tray menu can close it sooner.
+- **Container on this PC**: simplest is to mount the reviews folder (`%LOCALAPPDATA%\dev.vibereview.app\reviews`) at the same path, so the local path works; otherwise use the link.
+
+The agent side needs `tar` and `openssl` (or Node). Install the skill there too (in the repo for cloud sessions: `.claude/skills/vibe-review`). Without the skill, the second line of the pasted text works on its own.
+
 ### Settings
 
 | Setting | What it changes |
@@ -69,7 +79,8 @@ Reviews are stored in `%LOCALAPPDATA%\dev.vibereview.app\reviews\`. The audio is
 | Model | Small (default, fast) · Medium · Large v3 turbo (best, ~5x slower on CPU). Downloaded on first use |
 | Language | Auto-detect or forced |
 | Words to recognise | Names Whisper should spell right: tools you always mention |
-| Projects | One glossary per project (`Name: words, words`); pick the active one here or in the tray menu |
+| Projects | One glossary per project (`Name (owner/repo): words, words`, repo optional); pick the active one here or in the tray menu |
+| Agent runs elsewhere | Add remote sources to the command (see below); also in the tray menu |
 | Preview before sending | Check and edit the transcript, remove captures, then copy the command |
 | Replay | Keep the last seconds of screen in memory for the replay hotkey (on by default) |
 | Push-to-talk | Record only while the pause key is held |

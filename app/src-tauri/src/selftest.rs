@@ -16,11 +16,24 @@ fn wait(s: f64) {
 pub fn run(app: AppHandle) {
     std::thread::spawn(move || {
         // In memory only: the user's settings file is not touched.
-        app.state::<session::State>()
-            .settings
-            .lock()
-            .unwrap()
-            .preview = true;
+        {
+            let state = app.state::<session::State>();
+            let mut s = state.settings.lock().unwrap();
+            s.preview = true;
+            // VR_SELFTEST_REMOTE=1: also send through a real private link.
+            s.remote = std::env::var("VR_SELFTEST_REMOTE").is_ok_and(|v| v == "1");
+            // VR_SELFTEST_REPO=<git url>: push the review to a branch there.
+            if let Ok(repo) = std::env::var("VR_SELFTEST_REPO") {
+                s.remote = true;
+                s.tunnel = std::env::var("VR_SELFTEST_REMOTE").is_ok_and(|v| v == "1");
+                s.projects.push(crate::settings::Project {
+                    name: "Self-test".into(),
+                    repo,
+                    words: String::new(),
+                });
+                s.active_project = Some("Self-test".into());
+            }
+        }
         wait(2.0);
         session::toggle(&app);
         wait(1.0);

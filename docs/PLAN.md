@@ -92,17 +92,19 @@ Each task has an ID (`P1.3`), referenced in commit messages. This file is the on
 **Goal**: works with agents over SSH and in the cloud, and with other people; then go public.
 
 - [x] P3.1 Encryption of the bundle, openssl-compatible, with SHA-256 check; ADR (EXP-05)
-- [ ] P3.2 One-shot local file server with random token and auto-close (EXP-05)
-- [ ] P3.3 Tunnel providers: Cloudflare Quick Tunnel (auto-download `cloudflared`), bore, localhost.run, ngrok, Tailscale Funnel, `ssh -R` (EXP-04)
-- [ ] P3.4 Automatic transport choice with manual override (EXP-03)
-- [ ] P3.5 Skill remote fetch: curl + openssl, Python/Node fallbacks (AGT-01)
-- [ ] P3.6 Self-contained pasted text for agents without skills (AGT-04)
+- [x] P3.2 One-shot local file server with random token and auto-close (EXP-05)
+- [x] P3.3 Tunnel: Cloudflare Quick Tunnel (auto-download `cloudflared`), prepared at review start (EXP-04, ADR 0010). localhost.run tested and rejected (throttled to ~1 KB/s)
+- [ ] P3.3b More providers if Cloudflare stays unreliable: bore, ngrok (user token), Tailscale Funnel, `ssh -R` to the agent's machine
+- [x] P3.4 Transport choice: local path always, "Agent runs elsewhere" setting + tray toggle adds remote sources (EXP-03)
+- [x] P3.14 Git branch transport for cloud agents: sealed review pushed to `vibe-review/<id>` of the project's repo, deleted after 24 h (EXP-04, ADR 0010)
+- [x] P3.5 Skill remote fetch: local / git / link / export sources, curl or wget or node, openssl or node (AGT-01)
+- [x] P3.6 Self-contained pasted text for agents without skills (AGT-04)
 - [ ] P3.7 `.vibereview` export / import (EXP-07)
 - [ ] P3.8 Review history (EXP-08)
 - [ ] P3.9 Follow-up checklist written by the agent (AGT-03)
 - [ ] P3.10 One-command skill install, global or per repo; verify support in Claude Code, Codex, Cursor (AGT-05)
-- [ ] P3.11 Release v0.3.0
-- [ ] P3.12 Public launch: 30 s demo video, README polish, posts (GitHub, Reddit, Hacker News, Discords, Hugging Face)
+- [ ] P3.11 Release v0.3.0 — only on the maintainer's explicit request
+- [ ] P3.12 Public launch (only on the maintainer's explicit request): 30 s demo video, README polish, posts (GitHub, Reddit, Hacker News, Discords, Hugging Face)
 - [ ] P3.13 **Documentation coherence checkpoint**
 
 **Exit criterion**: a review recorded on Windows is fixed by an agent running over SSH and by a cloud agent, with no manual config beyond pasting.

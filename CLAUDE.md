@@ -17,11 +17,12 @@ Vibe Review is a free, open-source desktop app that lets a developer review what
 | `docs/PLAN.md` | Phases, tasks, exit criteria |
 | `docs/decisions/` | Short decision records (ADR), one file per decision |
 | `Cargo.toml` | Rust workspace (`crates/vr-core`, `app/src-tauri`); toolchain pinned to stable in `rust-toolchain.toml` |
-| `crates/vr-core/` | Pure logic, no OS: `Word`, `align` (markers in the transcript), `bundle` (`review.md` + `meta.json`), `segment` (phrases cut at pauses, for live transcription). Fully unit tested |
-| `app/` | Tauri 2 desktop app: Rust in `app/src-tauri/src`, vanilla TypeScript UI in `app/ui` (`index.html` = settings, `pill.html` = floating pill, `overlay.html` = freeze & draw and region, `note.html` = typed note, `preview.html` = preview before sending). Optional GPU builds: cargo features `cuda` / `vulkan` on `vibe-review`. Dev self-test (`app/src-tauri/src/selftest.rs`): run `tauri dev` with `VR_SELFTEST=1` (debug builds only) to drive a whole review by script — screenshot, freeze & draw, region, replay, note, preview; it covers the screen for a few seconds |
+| `crates/vr-core/` | Pure logic, no OS: `Word`, `align` (markers in the transcript), `bundle` (`review.md` + `meta.json`), `segment` (phrases cut at pauses, for live transcription), `seal` (encrypted single-file bundle for remote agents, openssl-compatible). Fully unit tested |
+| `app/` | Tauri 2 desktop app: Rust in `app/src-tauri/src`, vanilla TypeScript UI in `app/ui` (`index.html` = settings, `pill.html` = floating pill, `overlay.html` = freeze & draw and region, `note.html` = typed note, `preview.html` = preview before sending). Remote delivery in `app/src-tauri/src/transport/` (`git.rs` temporary branches, `tunnel.rs` + `cloudflared.rs` private link). Optional GPU builds: cargo features `cuda` / `vulkan` on `vibe-review`. Dev self-test (`app/src-tauri/src/selftest.rs`): run `tauri dev` with `VR_SELFTEST=1` (debug builds only) to drive a whole review by script — screenshot, freeze & draw, region, replay, note, preview; it covers the screen for a few seconds (`VR_SELFTEST_REMOTE=1`: also opens a real private link) |
 | `scripts/win-dev.cmd` | Runs a command in the Windows build environment (MSVC + libclang) |
 | `.cargo/config.toml` | whisper.cpp build flags (AVX2, optimisation) |
-| `skill/vibe-review/` | The `/vibe-review` skill: `SKILL.md` + `scripts/fetch.sh` (POSIX sh: Git Bash, WSL, Linux, macOS) |
+| `skill/vibe-review/` | The `/vibe-review` skill: `SKILL.md` + `scripts/fetch.sh` (POSIX sh: Git Bash, WSL, Linux, macOS; sources: local path, `git:` branch, link, `.vibereview`) |
+| `skill/tests/fetch-test.sh` | End-to-end tests of the fetch script (run by CI): `sh skill/tests/fetch-test.sh <seal command>` with `cargo run -q -p vr-core --example seal --` |
 
 Update this table when the layout changes.
 

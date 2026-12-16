@@ -14,7 +14,6 @@ use std::{
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
-use tauri_plugin_clipboard_manager::ClipboardExt;
 use vr_core::bundle::{capture_id, write_bundle, CaptureKind, Event, Meta, BUNDLE_VERSION};
 
 use crate::{
@@ -202,15 +201,6 @@ pub fn hide_pill_later(app: &AppHandle) {
     });
 }
 
-/// Copies `/vibe-review <dir>` to the clipboard and returns it.
-pub fn copy_command(app: &AppHandle, dir: &std::path::Path) -> Result<String, String> {
-    let command = format!("/vibe-review {}", dir.display());
-    app.clipboard()
-        .write_text(command.clone())
-        .map_err(|e| format!("Clipboard: {e}"))?;
-    Ok(command)
-}
-
 fn start(app: &AppHandle) -> Result<(), String> {
     let now = chrono::Local::now();
     let id = format!(
@@ -222,7 +212,7 @@ fn start(app: &AppHandle) -> Result<(), String> {
     std::fs::create_dir_all(dir.join("captures")).map_err(|e| e.to_string())?;
 
     let state = app.state::<State>();
-    let (push_to_talk, replay_on, live_options) = {
+    let (push_to_talk, replay_on, live_options, link) = {
         let s = state.settings.lock().unwrap();
         // Live transcription needs the local model already on disk.
         let model = crate::models::dir(app)
@@ -235,8 +225,12 @@ fn start(app: &AppHandle) -> Result<(), String> {
             language: s.language.clone(),
             prompt: s.prompt(),
         });
-        (s.push_to_talk, s.replay, options)
+        (s.push_to_talk, s.replay, options, s.remote && s.tunnel)
     };
+    if link {
+        // Ready (and known to DNS) by the time the review ends.
+        crate::transport::tunnel::prepare(app);
+    }
     let replay_buffer = replay_on.then(crate::replay::Buffer::default);
     let mut live = None;
     let recorder = Recorder::start(&dir.join("audio.wav"), state.level.clone(), |rate| {
@@ -483,5 +477,7 @@ fn finish(app: &AppHandle, active: Active) -> Result<Option<String>, String> {
         crate::preview::open(app, active.dir);
         return Ok(None);
     }
-    copy_command(app, &active.dir).map(Some)
+    let command = crate::transport::deliver(app, &active.dir)?;
+    crate::refresh_tray(app);
+    Ok(Some(command))
 }

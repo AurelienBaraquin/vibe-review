@@ -44,8 +44,9 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 |---|---|---|---|
 | One paste (EXP-02) | When you stop, `/vibe-review …` is in your clipboard. Paste it in your agent. | 1 | ✅ |
 | Local delivery (EXP-03) | If the agent is on your machine or in WSL, it reads the review directly. | 1 | ✅ |
+| Agent runs elsewhere (EXP-03) | Setting (also in the tray menu): the command also carries remote sources; the agent uses the first that works. | 3 | ✅ |
 | Preview (EXP-06) | Setting "Preview before sending": a window shows the transcript (editable) and every capture; remove what should not be sent, then copy the command. Off by default. | 2 | ✅ |
-| Remote delivery (EXP-04/05) | For SSH or cloud agents: a temporary encrypted tunnel, used once, then closed. | 3 | 📝 |
+| Remote delivery (EXP-04/05) | The review is encrypted (the key is only in what you paste; audio never leaves). **Cloud agents**: give the project its repo in Settings (`My game (me/my-game): words`); the review goes to a temporary branch `vibe-review/…`, deleted after a day. **SSH / containers**: a private Cloudflare link, prepared when you start, closed after the download or 15 min. Tray: "Close the private link". | 3 | ✅ |
 | Review files (EXP-07) | Export a `.vibereview` file: a tester or client can send you a review by Discord or email. | 3 | 📝 |
 | History (EXP-08) | Find and re-send past reviews. | 3 | 📝 |
 
@@ -55,7 +56,7 @@ Every feature in plain words. Status: 📝 planned · 🚧 in progress · ✅ do
 |---|---|---|---|
 | `/vibe-review` skill (AGT-01/02) | Fetches the review and teaches the agent how to read it: markers, cursor ring, numbered drawings with their boxes, replays, notes. Install: [install.md](install.md#2-the-skill-where-the-agent-runs). | 1 | ✅ |
 | Follow-up checklist (AGT-03) | The agent lists each point with a status; your next review can confirm them. | 3 | 📝 |
-| Works without skills (AGT-04) | The pasted text is enough for agents that do not support skills. | 3 | 📝 |
+| Works without skills (AGT-04) | With remote sources, a second line gives a `curl … \| sh` command that fetches the review without the skill (setting, on by default). | 3 | ✅ |
 | One-command install (AGT-05) | Install the skill globally or in a repo (for cloud sessions). | 3 | 📝 |
 
 ## Later

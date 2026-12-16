@@ -11,7 +11,7 @@ use vr_core::bundle::{
 
 use crate::{
     log,
-    session::{copy_command, pill, PillState, State},
+    session::{pill, PillState, State},
 };
 
 const LABEL: &str = "preview";
@@ -136,7 +136,8 @@ pub async fn preview_send(
     .map_err(|e| e.to_string())?;
     let json = serde_json::to_string_pretty(&meta).map_err(|e| e.to_string())?;
     std::fs::write(dir.join("meta.json"), json).map_err(|e| e.to_string())?;
-    let command = copy_command(&app, &dir)?;
+    let command = crate::transport::deliver(&app, &dir)?;
+    crate::refresh_tray(&app);
     close(&app);
     log(&app, format!("Review ready: {command}"));
     pill(
@@ -153,6 +154,7 @@ pub async fn preview_send(
 pub async fn preview_discard(app: AppHandle) -> Result<(), String> {
     let dir = current_dir(&app)?;
     close(&app);
+    crate::transport::tunnel::close();
     std::fs::remove_dir_all(&dir).map_err(|e| e.to_string())?;
     log(&app, format!("Review discarded: {}", dir.display()));
     Ok(())

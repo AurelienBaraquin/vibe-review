@@ -20,8 +20,11 @@ interface Settings {
   groq_api_key: string | null;
   keep_audio: boolean;
   preview: boolean;
+  remote: boolean;
+  tunnel: boolean;
+  skill_fallback: boolean;
   vocabulary: string;
-  projects: { name: string; words: string }[];
+  projects: Project[];
   active_project: string | null;
 }
 
@@ -64,17 +67,29 @@ for (const input of document.querySelectorAll<HTMLInputElement>(".hotkey")) {
   });
 }
 
-/** "Name: words" lines <-> projects. */
-export function parseProjects(text: string): { name: string; words: string }[] {
+type Project = { name: string; repo: string; words: string };
+
+/** "Name (owner/repo): words" lines <-> projects; the repo part is optional. */
+export function parseProjects(text: string): Project[] {
   return text
     .split("\n")
     .map((line) => {
       const i = line.indexOf(":");
-      return i < 0
-        ? { name: line.trim(), words: "" }
-        : { name: line.slice(0, i).trim(), words: line.slice(i + 1).trim() };
+      let head = (i < 0 ? line : line.slice(0, i)).trim();
+      const words = i < 0 ? "" : line.slice(i + 1).trim();
+      let repo = "";
+      const m = head.match(/^(.*?)\s*\(([^()]*)\)$/);
+      if (m) {
+        head = m[1].trim();
+        repo = m[2].trim();
+      }
+      return { name: head, repo, words };
     })
     .filter((p) => p.name !== "");
+}
+
+export function formatProject(p: Project): string {
+  return `${p.name}${p.repo ? ` (${p.repo})` : ""}: ${p.words}`;
 }
 
 function fillProjects(active: string | null) {
@@ -121,8 +136,11 @@ async function load() {
   $<HTMLSelectElement>("language").value = s.language ?? "";
   $<HTMLInputElement>("keep_audio").checked = s.keep_audio;
   $<HTMLInputElement>("preview").checked = s.preview;
+  $<HTMLInputElement>("remote").checked = s.remote;
+  $<HTMLInputElement>("tunnel").checked = s.tunnel;
+  $<HTMLInputElement>("skill_fallback").checked = s.skill_fallback;
   $<HTMLTextAreaElement>("vocabulary").value = s.vocabulary;
-  $<HTMLTextAreaElement>("projects").value = s.projects.map((p) => `${p.name}: ${p.words}`).join("\n");
+  $<HTMLTextAreaElement>("projects").value = s.projects.map(formatProject).join("\n");
   fillProjects(s.active_project);
   showEngine();
   loaded = s;
@@ -153,6 +171,9 @@ form.addEventListener("submit", async (e) => {
     language: $<HTMLSelectElement>("language").value || null,
     keep_audio: $<HTMLInputElement>("keep_audio").checked,
     preview: $<HTMLInputElement>("preview").checked,
+    remote: $<HTMLInputElement>("remote").checked,
+    tunnel: $<HTMLInputElement>("tunnel").checked,
+    skill_fallback: $<HTMLInputElement>("skill_fallback").checked,
     vocabulary: $<HTMLTextAreaElement>("vocabulary").value.trim(),
     projects: parseProjects($<HTMLTextAreaElement>("projects").value),
     active_project: $<HTMLSelectElement>("active_project").value || null,

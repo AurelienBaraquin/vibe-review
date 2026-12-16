@@ -86,12 +86,21 @@
           </label>
           <p class="hint">Names of your project, components, tools… separated by commas. Helps Whisper spell them right.</p>
           <label class="stack">Projects
-            <textarea id="projects" rows="3" spellcheck="false" placeholder="My game: Gobelin, SettingsPanel, Tauri"></textarea>
+            <textarea id="projects" rows="3" spellcheck="false" placeholder="My game (me/my-game): Gobelin, SettingsPanel, Tauri"></textarea>
           </label>
-          <p class="hint">One per line: <code>Name: words, words</code>. Pick the active project here or from the tray menu.</p>
+          <p class="hint">One per line: <code>Name (owner/repo): words, words</code> — the repo is optional, used for cloud agents. Pick the active project here or from the tray menu.</p>
           <label>Active project <select id="active_project"></select></label>
           <label class="check"><input id="keep_audio" type="checkbox" /> Keep the audio file in each review</label>
           <label class="check"><input id="preview" type="checkbox" /> Preview before sending (fix words, remove captures)</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Remote agents</legend>
+          <label class="check"><input id="remote" type="checkbox" /> My agent runs elsewhere (SSH, container, cloud)</label>
+          <p class="hint">The review is encrypted; the key is only in the command you paste. Audio never leaves this computer.</p>
+          <label class="check"><input id="tunnel" type="checkbox" /> Private link through a free Cloudflare tunnel (SSH, containers) — closes after one download or 15 min</label>
+          <p class="hint">Cloud agents (Claude Code on the web) usually cannot open such links: give the active project its repo above. The review is then pushed to a temporary branch <code>vibe-review/…</code>, deleted after a day, with your own git login.</p>
+          <label class="check"><input id="skill_fallback" type="checkbox" /> Add a line for agents without the Vibe Review skill</label>
         </fieldset>
 
         <div class="actions">

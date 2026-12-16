@@ -28,3 +28,4 @@ What it makes easy, what it costs, what we gave up.
 | [0007](0007-gpu-transcription.md) | GPU transcription stays opt-in for now | accepted |
 | [0008](0008-live-transcription.md) | Live transcription, phrase by phrase, with DTW word times | accepted |
 | [0009](0009-sealed-bundles.md) | Remote reviews travel as one encrypted file, opened with stock openssl | accepted |
+| [0010](0010-remote-transports.md) | Remote agents: a temporary git branch for cloud agents, a Cloudflare link for the rest | accepted |

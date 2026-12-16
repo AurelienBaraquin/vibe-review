@@ -59,11 +59,20 @@ pub struct Settings {
     pub projects: Vec<Project>,
     /// Name of the active project, picked in the settings or the tray menu.
     pub active_project: Option<String>,
+    /// The agent runs on another machine: seal the review and send it (EXP-03).
+    pub remote: bool,
+    /// When remote: offer a one-shot tunnel link (EXP-04).
+    pub tunnel: bool,
+    /// When remote: add a second line usable without the skill (AGT-04).
+    pub skill_fallback: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Project {
     pub name: String,
+    /// Git repo of the project (`owner/name` or URL), for cloud agents.
+    pub repo: String,
     /// Words to recognise for this project, comma separated.
     pub words: String,
 }
@@ -121,6 +130,9 @@ impl Default for Settings {
             vocabulary: DEFAULT_VOCABULARY.into(),
             projects: Vec::new(),
             active_project: None,
+            remote: false,
+            tunnel: true,
+            skill_fallback: true,
         }
     }
 }
@@ -157,6 +169,7 @@ mod tests {
             vocabulary: "Claude Code, Codex.".into(),
             projects: vec![Project {
                 name: "Slasher".into(),
+                repo: String::new(),
                 words: "Tauri, SettingsPanel, Gobelin".into(),
             }],
             ..Default::default()

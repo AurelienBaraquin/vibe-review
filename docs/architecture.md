@@ -61,15 +61,18 @@ This layer is pure logic: easy to unit test, independent from the OS.
 
 ## 5. Transport
 
-The app decides how the agent will get the bundle:
+`app/src-tauri/src/transport/` decides how the agent gets the bundle and builds the command (SPEC §7):
 
-| Agent location | Transport |
+| Agent location | Source in the command |
 |---|---|
-| Same machine, WSL, devcontainer with mounted folder | Local Windows path; the skill converts it with `wslpath` in WSL |
-| SSH, cloud, other machine | Ephemeral tunnel serving one encrypted file once |
+| Same machine, WSL, container with the reviews folder mounted | Local Windows path; the skill converts it with `wslpath` / `cygpath` |
+| Cloud agent (Claude Code on the web…) | `git:vibe-review/<id>`: sealed review pushed alone to a temporary branch of the project's repo (`transport/git.rs`), deleted after 24 h |
+| SSH, other machine, container without the mount | Private link: one-shot local HTTP server behind a Cloudflare Quick Tunnel (`transport/tunnel.rs`, `cloudflared.rs`) |
 | Another person | `.vibereview` file sent by any means |
 
-It then copies `/vibe-review <source>` to the clipboard. The tunnel is opened only after the review is finished, serves a single encrypted file behind a one-time token, and closes after download or 15 minutes. The decryption key is in the URL fragment, so the tunnel provider never sees the content.
+The local path is always there. With the setting **Agent runs elsewhere**, the review is sealed (`vr-core::seal`: `tar.gz` + openssl-compatible AES-256-CBC, ADR 0009) and offered through the remote sources available: the branch if the active project has a repo, the link if enabled. The key and hash are only in the pasted text.
+
+The link is prepared when the review starts, because new quick tunnel names can take minutes to appear in DNS; it answers `503` until the review is attached. `cloudflared` is used from PATH or downloaded once from Cloudflare's GitHub release (pinned version, SHA-256 checked). Why these transports: ADR 0010.
 
 ## 6. Skill
 

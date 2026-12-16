@@ -2,7 +2,7 @@
 
 **Review what your coding agent built by talking, screenshotting and drawing — then hand it all back in one paste.**
 
-> 🚧 **Early development.** Works on Windows, built from source: talk, screenshots, drawing on a frozen screen, short replays, typed notes, optional preview → transcript with markers → local agent. Remote agents and other systems come next: see the [plan](docs/PLAN.md).
+> 🚧 **Early development.** Works on Windows, built from source: talk, screenshots, drawing on a frozen screen, short replays, typed notes, optional preview → transcript with markers → local agent. Remote agents (SSH, containers, cloud) work through an encrypted link or a temporary git branch. Other systems come next: see the [plan](docs/PLAN.md).
 
 You just asked Claude Code, Codex or Cursor to build a website, an app or a game. Now you want to review it. Today that means: switch window, take a screenshot, paste it, type three lines to explain which button is wrong, repeat ten times.
 
@@ -55,7 +55,8 @@ Full list, with status: [docs/features.md](docs/features.md).
 | Linux (app) | Planned |
 | Agent on same machine / WSL | Works |
 | Agent in a devcontainer with the reviews folder mounted | Should work, untested |
-| Agent over SSH / in the cloud | Planned (phase 3) |
+| Agent over SSH or in a container | Works (private Cloudflare link) |
+| Cloud agent (Claude Code on the web) | Works through a temporary branch of the project's repo |
 
 ## Install
 

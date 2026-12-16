@@ -79,9 +79,9 @@ IDs are referenced by the plan, commits and docs. Phase = target phase in the pl
 |---|---|---|
 | EXP-01 | Review bundle format (see §6) | 1 |
 | EXP-02 | On stop, copy `/vibe-review <source>` to the clipboard | 1 |
-| EXP-03 | Automatic transport choice: local path when the agent can read it, tunnel otherwise (user can force) | 1 (local) / 3 |
-| EXP-04 | Ephemeral tunnel providers: Cloudflare Quick Tunnel (default), bore, localhost.run, ngrok, Tailscale Funnel, `ssh -R` | 3 |
-| EXP-05 | End-to-end encryption, one-time token, single file served, auto-close after download or 15 min | 3 |
+| EXP-03 | Transport choice: local path always; setting "Agent runs elsewhere" (also in the tray) adds remote sources; the agent side uses the first that works | 1 (local) / 3 |
+| EXP-04 | Remote sources: temporary branch of the project's repo (cloud agents), Cloudflare Quick Tunnel link (SSH, containers); other tunnel providers later | 3 |
+| EXP-05 | End-to-end encryption, random token, single file served, auto-close after download or 15 min | 3 |
 | EXP-06 | Optional preview before sending: edit transcript, remove captures | 2 |
 | EXP-07 | Export / import a `.vibereview` file (for testers sending reviews to a developer) | 3 |
 | EXP-08 | Local history of reviews, re-send an old one | 3 |
@@ -174,20 +174,19 @@ When the character jumps against the left wall he gets stuck [replay_01].
 The command copied to the clipboard is:
 
 ```
-/vibe-review <source>
+/vibe-review <local path> [git:vibe-review/<id>] [https://<name>.trycloudflare.com/<token>] [k=<key> h=<sha256>]
 ```
 
-where `<source>` is one of:
-
-- a **local path** (the Windows path; the skill converts it with `wslpath` when the agent runs in WSL);
-- `https://<tunnel-host>/<token>#k=<key>&h=<sha256>` — remote fetch;
-- a path to a `.vibereview` file.
-
-Remote transfer (proposal, to validate in phase 3):
-
-- The bundle is zipped, then encrypted so that it can be decrypted with stock `openssl` (`enc -aes-256-cbc -pbkdf2`), with Python/Node fallbacks. Integrity is checked against the SHA-256 given in the command.
-- The key and hash live in the URL fragment: they are pasted to the agent but never sent to the tunnel provider.
-- The app serves only that file, once, behind a random token, and closes the tunnel after download or 15 minutes.
+- **Sources**, tried in order by the fetch script until one works:
+  - the **local path** of the review folder (the Windows path; converted with `wslpath` / `cygpath`): agent on the same machine, WSL, or a container with the folder mounted;
+  - `git:<branch>`: the sealed review committed alone on a temporary branch of the project's repo, fetched from the agent's `origin` (cloud agents reach their own repo even with network restrictions);
+  - a **private link**: one sealed file served by the app through a free Cloudflare Quick Tunnel;
+  - a `.vibereview` file path (export, EXP-07).
+- `k=` and `h=` (remote sources only): passphrase and SHA-256 of the sealed file. They are only in the pasted text, never sent to the tunnel or git host. No `#` or `&`, so the command survives being pasted into a shell unquoted.
+- **Sealed file**: the review folder without the audio, as `tar.gz`, encrypted like `openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -md sha256`. The fetch script checks the hash, then decrypts with `openssl` (or Node). ADR 0009.
+- **Private link**: prepared when the review starts (new quick tunnel names can take minutes to appear in DNS), answers `503` until the review is attached, serves only that file behind a random token, closes 2 minutes after the first complete download or 15 minutes after the review was attached. The fetch script retries a link that does not answer yet for about 4 minutes.
+- **Branches** `vibe-review/<id>` are pushed with the user's own git login and deleted by the app after 24 hours. ADR 0010.
+- **Without the skill** (AGT-04): when a remote source is present, a second line gives the same sources to `curl -fsSL <raw fetch.sh URL> | sh -s -- …`.
 
 ## 8. Non-goals
 

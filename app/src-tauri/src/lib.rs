@@ -16,6 +16,7 @@ mod selftest;
 mod session;
 mod settings;
 mod transcribe;
+mod transport;
 
 use tauri::{
     menu::{CheckMenuItem, Menu, MenuItem, Submenu},
@@ -120,13 +121,28 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .map(|i| i as &dyn tauri::menu::IsMenuItem<tauri::Wry>)
         .collect();
     let project = Submenu::with_items(app, "Project", true, &refs)?;
+    let remote = CheckMenuItem::with_id(
+        app,
+        "remote",
+        "Agent runs elsewhere",
+        true,
+        s.remote,
+        None::<&str>,
+    )?;
+    let close_link = MenuItem::with_id(
+        app,
+        "close_link",
+        "Close the private link",
+        transport::tunnel::is_open(),
+        None::<&str>,
+    )?;
     let settings = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Vibe Review", true, None::<&str>)?;
-    Menu::with_items(app, &[&project, &settings, &quit])
+    Menu::with_items(app, &[&project, &remote, &close_link, &settings, &quit])
 }
 
 /// Rebuilds the tray menu (projects list or active project changed).
-fn refresh_tray(app: &AppHandle) {
+pub(crate) fn refresh_tray(app: &AppHandle) {
     if let (Some(tray), Ok(menu)) = (app.tray_by_id("main"), tray_menu(app)) {
         let _ = tray.set_menu(Some(menu));
     }
@@ -152,6 +168,25 @@ fn pick_project(app: &AppHandle, id: &str) {
     let _ = app.emit("vr://settings-changed", ());
 }
 
+fn toggle_remote(app: &AppHandle) {
+    let saved = {
+        let state = app.state::<session::State>();
+        let mut s = state.settings.lock().unwrap();
+        s.remote = !s.remote;
+        log(
+            app,
+            format!(
+                "Agent runs elsewhere: {}",
+                if s.remote { "on" } else { "off" }
+            ),
+        );
+        s.clone()
+    };
+    let _ = settings::save(app, &saved);
+    refresh_tray(app);
+    let _ = app.emit("vr://settings-changed", ());
+}
+
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id("main")
         .icon(app.default_window_icon().cloned().expect("app icon"))
@@ -159,7 +194,17 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         .menu(&tray_menu(app)?)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "settings" => show_settings(app),
-            "quit" => app.exit(0),
+            "quit" => {
+                transport::tunnel::close();
+                app.exit(0)
+            }
+            "remote" => toggle_remote(app),
+            "close_link" => {
+                if transport::tunnel::close() {
+                    log(app, "Private link closed");
+                }
+                refresh_tray(app);
+            }
             id => {
                 if let Some(project) = id.strip_prefix("project:") {
                     pick_project(app, project);
@@ -426,6 +471,7 @@ pub fn run() {
                 show_settings(handle);
             }
             log(handle, "Vibe Review started");
+            transport::start_cleanup(handle);
             if overlay::selftest_enabled() {
                 selftest::run(handle.clone());
             }

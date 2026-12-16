@@ -130,10 +130,20 @@ for s in $sources; do
       fi
       ;;
     http://*|https://*)
-      if download "$s" "$work/review.vr"; then
+      # A new link can take a few minutes to be reachable: retry for ~4 min.
+      tries=0
+      until download "$s" "$work/review.vr" 2>/dev/null; do
+        tries=$((tries + 1))
+        if [ "$tries" -ge 16 ]; then
+          break
+        fi
+        [ "$tries" = 1 ] && say "waiting for the link to answer (new links can take a few minutes)…"
+        sleep 15
+      done
+      if [ "$tries" -lt 16 ]; then
         open_sealed "$work/review.vr" && break
       else
-        say "the link no longer answers (already downloaded, or older than 15 min)."
+        say "the link does not answer (already downloaded, closed, or older than 15 min)."
         say "In Vibe Review, open the review in the history and copy the command again."
       fi
       ;;
